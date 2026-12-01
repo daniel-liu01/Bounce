@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 export function TodayDate() {
-  const [today, setToday] = useState<{ monthYear: string; day: number } | null>(
+  const [today, setToday] = useState<{ monthYear: string; day: string } | null>(
     null,
   );
 
@@ -14,7 +14,7 @@ export function TodayDate() {
         month: "short",
         year: "numeric",
       }),
-      day: now.getDate(),
+      day: String(now.getDate()).padStart(2, "0"),
     });
   }, []);
 

@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { BallFace } from "@/components/ball-face";
 import { StepHeader } from "@/components/step-header";
+import { rememberBall } from "@/lib/balls";
 import { readDraft, clearDraft, type NewBallDraft } from "@/lib/new-ball-draft";
 import { ballById, isoDate, saveTask } from "@/lib/saved-tasks";
 
@@ -85,6 +87,7 @@ export function PlaceBallScreen() {
       date: mode === "anytime" ? null : isoDate(selected),
       time: time || null,
     });
+    rememberBall(ball.id);
     clearDraft();
     router.push("/");
   }
@@ -94,12 +97,7 @@ export function PlaceBallScreen() {
       <StepHeader step="Step 2 of 2" title="Place the ball" href="/new" />
 
       <div className="mt-6 flex items-center gap-3">
-        <div
-          className="flex size-14 shrink-0 items-center justify-center rounded-full px-1 text-center text-[10px] leading-tight font-medium text-foreground"
-          style={{ backgroundColor: ball.color }}
-        >
-          <span className="line-clamp-2">{draft.name}</span>
-        </div>
+        <BallFace ball={ball} className="size-14 shrink-0" />
         <div>
           <p className="font-medium">{draft.name}</p>
           <p className="text-sm text-muted">{dateLabel}</p>

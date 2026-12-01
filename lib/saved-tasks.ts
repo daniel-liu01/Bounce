@@ -1,4 +1,4 @@
-import { balls } from "@/lib/balls";
+export { ballById } from "@/lib/balls";
 
 export type SavedTask = {
   id: string;
@@ -43,6 +43,3 @@ export function tasksForToday(tasks: SavedTask[], today = new Date()) {
   return tasks.filter((task) => task.date === null || task.date === key);
 }
 
-export function ballById(id: string) {
-  return balls.find((ball) => ball.id === id) ?? balls[0];
-}

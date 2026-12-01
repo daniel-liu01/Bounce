@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BallFace } from "@/components/ball-face";
 import { StepHeader } from "@/components/step-header";
-import { balls } from "@/lib/balls";
+import { balls, pickNextBall } from "@/lib/balls";
 import { readDraft, writeDraft } from "@/lib/new-ball-draft";
 
 function MicIcon() {
@@ -33,12 +34,16 @@ export function NewBallScreen() {
 
   useEffect(() => {
     const draft = readDraft();
-    if (draft) {
+    const savedBall = draft ? balls.find((item) => item.id === draft.ballId) : undefined;
+
+    if (draft && savedBall) {
       setName(draft.name);
       setNotes(draft.notes);
-      setBall(balls.find((item) => item.id === draft.ballId) ?? balls[0]);
+      setBall(savedBall);
     } else {
-      setBall(balls[Math.floor(Math.random() * balls.length)] ?? balls[0]);
+      const next = pickNextBall();
+      setBall(next);
+      writeDraft({ name: "", notes: "", ballId: next.id });
     }
     setReady(true);
   }, []);
@@ -55,11 +60,7 @@ export function NewBallScreen() {
     <main className="flex min-h-dvh flex-col bg-background px-5 pt-6 text-foreground">
       <StepHeader step="Step 1 of 2" title="New ball" href="/" />
 
-      <div
-        aria-hidden="true"
-        className="mx-auto mt-14 size-28 rounded-full"
-        style={{ backgroundColor: ball.color }}
-      />
+      <BallFace ball={ball} className="mx-auto mt-14 size-28" />
 
       <form className="mt-8 flex flex-col gap-4" action="/new/place">
         <label className="block">

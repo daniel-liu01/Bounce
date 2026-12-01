@@ -1,3 +1,5 @@
+import { BallFace } from "@/components/ball-face";
+
 const slots = [
   "left-[14%] top-0 z-10",
   "left-[48%] top-[2%] z-10",
@@ -9,16 +11,17 @@ const slots = [
 type PileTask = {
   id: string;
   name: string;
-  color: string;
+  ballId: string;
 };
 
 function TaskBall({ task, slot }: { task: PileTask; slot: string }) {
   return (
-    <li
-      aria-label={task.name}
-      className={`absolute aspect-square w-[38%] rounded-full shadow-[0_10px_18px_rgba(51,67,62,0.12)] ${slot}`}
-      style={{ backgroundColor: task.color }}
-    />
+    <li aria-label={task.name} className={`absolute aspect-square w-[38%] ${slot}`}>
+      <BallFace
+        ball={task.ballId}
+        className="size-full drop-shadow-[0_10px_18px_rgba(51,67,62,0.12)]"
+      />
+    </li>
   );
 }
 
