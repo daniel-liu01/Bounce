@@ -1,0 +1,121 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { StepHeader } from "@/components/step-header";
+import { balls } from "@/lib/balls";
+import { readDraft, writeDraft } from "@/lib/new-ball-draft";
+
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+      <path
+        d="M12 14.5a3 3 0 0 0 3-3v-5a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M7 11.5a5 5 0 0 0 10 0M12 16.5v3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function NewBallScreen() {
+  const router = useRouter();
+  const [ball, setBall] = useState(balls[0]);
+  const [name, setName] = useState("");
+  const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    const draft = readDraft();
+    if (draft) {
+      setName(draft.name);
+      setNotes(draft.notes);
+      setBall(balls.find((item) => item.id === draft.ballId) ?? balls[0]);
+      return;
+    }
+
+    setBall(balls[Math.floor(Math.random() * balls.length)] ?? balls[0]);
+  }, []);
+
+  function continueToCalendar(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    writeDraft({ name: trimmed, notes: notes.trim(), ballId: ball.id });
+    router.push("/new/place");
+  }
+
+  return (
+    <main className="flex min-h-dvh flex-col bg-background px-5 pt-6 text-foreground">
+      <StepHeader step="Step 1 of 2" title="New ball" href="/" />
+
+      <div
+        aria-hidden="true"
+        className="mx-auto mt-14 size-28 rounded-full"
+        style={{ backgroundColor: ball.color }}
+      />
+
+      <form className="mt-12 flex flex-col gap-4" onSubmit={continueToCalendar}>
+        <label className="block">
+          <span className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+            Name
+          </span>
+          <span className="flex items-center rounded-full border border-foreground/25 bg-white py-1 pr-1.5 pl-4">
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Call the dentist"
+              className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+            />
+            <button
+              type="button"
+              aria-label="Dictate name"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-plus text-foreground"
+            >
+              <MicIcon />
+            </button>
+          </span>
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+            Notes <span className="tracking-[0.08em]">(optional)</span>
+          </span>
+          <span className="flex items-center rounded-full border border-foreground/10 bg-white py-1 pr-1.5 pl-4">
+            <input
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="Anything worth remembering"
+              className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+            />
+            <button
+              type="button"
+              aria-label="Dictate notes"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-plus text-foreground"
+            >
+              <MicIcon />
+            </button>
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          disabled={!name.trim()}
+          className="mt-2 h-14 rounded-full bg-foreground text-lg font-medium text-white disabled:opacity-40"
+        >
+          Continue
+        </button>
+      </form>
+    </main>
+  );
+}

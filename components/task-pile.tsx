@@ -1,5 +1,3 @@
-import { todayTasks, type TodayTask } from "@/lib/today-tasks";
-
 const slots = [
   "left-[14%] top-0 z-10",
   "left-[48%] top-[2%] z-10",
@@ -8,7 +6,13 @@ const slots = [
   "right-0 top-[40%] z-20",
 ];
 
-function TaskBall({ task, slot }: { task: TodayTask; slot: string }) {
+type PileTask = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+function TaskBall({ task, slot }: { task: PileTask; slot: string }) {
   return (
     <li
       aria-label={task.name}
@@ -18,11 +22,23 @@ function TaskBall({ task, slot }: { task: TodayTask; slot: string }) {
   );
 }
 
-export function TaskPile() {
+export function TaskPile({ tasks }: { tasks: PileTask[] }) {
+  if (tasks.length === 0) {
+    return null;
+  }
+
   return (
     <ul className="relative mx-4 aspect-[1/0.72] w-full list-none">
-      {todayTasks.map((task, index) => (
-        <TaskBall key={task.id} task={task} slot={slots[index] ?? slots[0]} />
+      {tasks.map((task, index) => (
+        <TaskBall
+          key={task.id}
+          task={task}
+          slot={
+            tasks.length === 1
+              ? "bottom-0 left-1/2 z-10 -translate-x-1/2"
+              : (slots[index] ?? slots[0])
+          }
+        />
       ))}
     </ul>
   );

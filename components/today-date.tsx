@@ -20,7 +20,7 @@ export function TodayDate() {
 
   return (
     <div>
-      <p className="text-[15px] font-medium leading-none text-foreground">
+      <p className="text-[15px] font-light leading-none text-foreground">
         {today?.monthYear ?? "\u00a0"}
       </p>
       <p className="mt-1 text-[160px] font-medium leading-none tracking-[-0.045em] text-foreground">
