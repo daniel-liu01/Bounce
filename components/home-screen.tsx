@@ -7,7 +7,7 @@ import { AppNav } from "@/components/app-nav";
 import { TaskOverlay } from "@/components/task-overlay";
 import { TaskPile } from "@/components/task-pile";
 import { TodayDate } from "@/components/today-date";
-import { writeDraft } from "@/lib/new-ball-draft";
+import { clearDraft, readDraft, writeDraft } from "@/lib/new-ball-draft";
 import { loadTasks, removeTask, tasksForToday, type SavedTask } from "@/lib/saved-tasks";
 
 export function HomeScreen() {
@@ -52,6 +52,27 @@ export function HomeScreen() {
     router.push("/new/place");
   }
 
+  function editSelected() {
+    if (!selected) {
+      return;
+    }
+
+    writeDraft({
+      name: selected.name,
+      notes: selected.notes,
+      ballId: selected.ballId,
+      taskId: selected.id,
+    });
+    setSelected(null);
+    router.push("/new");
+  }
+
+  function startNewTask() {
+    if (readDraft()?.taskId) {
+      clearDraft();
+    }
+  }
+
   const openTask =
     selected && tasks.some((task) => task.id === selected.id) ? selected : null;
   const countLabel = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
@@ -64,6 +85,7 @@ export function HomeScreen() {
           <Link
             href="/new"
             aria-label="Add task"
+            onClick={startNewTask}
             className="flex size-14 shrink-0 items-center justify-center rounded-full bg-plus text-ink"
           >
             <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
@@ -96,6 +118,7 @@ export function HomeScreen() {
           onClose={() => setSelected(null)}
           onComplete={completeSelected}
           onReschedule={rescheduleSelected}
+          onEdit={editSelected}
         />
       ) : null}
     </main>

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { BallFace } from "@/components/ball-face";
 import { StepHeader } from "@/components/step-header";
 import { balls, pickNextBall } from "@/lib/balls";
-import { readDraft, writeDraft } from "@/lib/new-ball-draft";
+import { clearDraft, readDraft, writeDraft } from "@/lib/new-ball-draft";
+import { updateTask } from "@/lib/saved-tasks";
 
 function MicIcon() {
   return (
@@ -30,6 +31,7 @@ export function NewBallScreen() {
   const [ball, setBall] = useState(balls[0]);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
+  const [taskId, setTaskId] = useState<string | undefined>();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -40,6 +42,7 @@ export function NewBallScreen() {
       setName(draft.name);
       setNotes(draft.notes);
       setBall(savedBall);
+      setTaskId(draft.taskId);
     } else {
       const next = pickNextBall();
       setBall(next);
@@ -53,16 +56,33 @@ export function NewBallScreen() {
       return;
     }
 
-    writeDraft({ name: name.trim(), notes: notes.trim(), ballId: ball.id });
-  }, [ready, name, notes, ball]);
+    writeDraft({ name: name.trim(), notes: notes.trim(), ballId: ball.id, taskId });
+  }, [ready, name, notes, ball, taskId]);
 
   return (
     <main className="flex min-h-dvh flex-col bg-background px-5 pt-6 text-foreground">
-      <StepHeader step="Step 1 of 2" title="New ball" href="/" />
+      <StepHeader
+        step={taskId ? "" : "Step 1 of 2"}
+        title={taskId ? "Edit" : "New ball"}
+        href="/"
+      />
 
       <BallFace ball={ball} className="mx-auto mt-14 size-28" />
 
-      <form className="mt-8 flex flex-col gap-4" action="/new/place">
+      <form
+        className="mt-8 flex flex-col gap-4"
+        action={taskId ? undefined : "/new/place"}
+        onSubmit={(event) => {
+          if (!taskId) {
+            return;
+          }
+
+          event.preventDefault();
+          updateTask(taskId, { name: name.trim(), notes: notes.trim(), ballId: ball.id });
+          clearDraft();
+          window.location.assign("/");
+        }}
+      >
         <label className="block">
           <span className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
             Name
@@ -112,16 +132,25 @@ export function NewBallScreen() {
               return;
             }
 
+            const nextName = name.trim();
+            const nextNotes = notes.trim();
             writeDraft({
-              name: name.trim(),
-              notes: notes.trim(),
+              name: nextName,
+              notes: nextNotes,
               ballId: ball.id,
+              taskId,
             });
+            if (taskId) {
+              updateTask(taskId, { name: nextName, notes: nextNotes, ballId: ball.id });
+              clearDraft();
+              window.location.assign("/");
+              return;
+            }
             window.location.assign("/new/place");
           }}
           className="relative z-10 mt-2 flex h-14 w-full cursor-pointer items-center justify-center rounded-full bg-foreground text-lg font-medium text-white"
         >
-          Continue
+          {taskId ? "Save" : "Continue"}
         </button>
       </form>
     </main>

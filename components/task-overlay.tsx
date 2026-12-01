@@ -9,11 +9,13 @@ export function TaskOverlay({
   onClose,
   onComplete,
   onReschedule,
+  onEdit,
 }: {
   task: SavedTask;
   onClose: () => void;
   onComplete: () => void;
   onReschedule: () => void;
+  onEdit: () => void;
 }) {
   const title = task.name.trim() || "Untitled";
   const notes = task.notes.trim();
@@ -75,7 +77,14 @@ export function TaskOverlay({
             {notes}
           </p>
         ) : null}
-        <div className="mt-8 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={onEdit}
+          className="mx-auto mt-3 flex h-9 items-center rounded-full bg-white px-4 text-sm font-medium text-foreground"
+        >
+          Edit
+        </button>
+        <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={onReschedule}
