@@ -495,7 +495,7 @@ export function TaskPile({
                     : "drop-shadow-[0_10px_18px_rgba(51,67,62,0.12)]"
                 }`}
               />
-              <span className="pointer-events-none absolute bottom-[20%] left-1/2 w-[58%] -translate-x-1/2 truncate text-center text-[15px] leading-none font-medium text-foreground">
+              <span className="pointer-events-none absolute bottom-[18%] left-1/2 w-[62%] -translate-x-1/2 truncate text-center text-[18px] leading-none font-semibold text-foreground">
                 {firstWord(task.name)}
               </span>
             </button>
