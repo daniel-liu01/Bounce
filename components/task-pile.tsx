@@ -6,6 +6,7 @@ import type { SavedTask } from "@/lib/saved-tasks";
 
 const BALL_RATIO = 0.38;
 const CONTACT = 1;
+const DRAG_SPEED = 8;
 
 type Body = {
   id: string;
@@ -15,6 +16,15 @@ type Body = {
   vy: number;
   tx: number;
   ty: number;
+  angle: number;
+  restAngle: number;
+  va: number;
+  bounces: number;
+  counted: boolean;
+  rose: boolean;
+  lockY: number;
+  live: boolean;
+  wasAirborne: boolean;
   dragging: boolean;
   moved: boolean;
   pointerId: number | null;
@@ -67,6 +77,64 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
+function ensureMotion(body: Body) {
+  if (Number.isFinite(body.restAngle)) {
+    return;
+  }
+
+  body.restAngle = Math.random() * 90 - 45;
+  body.angle = body.restAngle;
+  body.va = 0;
+  body.bounces = 0;
+  body.counted = false;
+  body.rose = true;
+  body.lockY = body.y;
+  body.live = false;
+  body.wasAirborne = false;
+}
+
+function stillLively(body: Body) {
+  return body.live && body.bounces < 3;
+}
+
+function keepsBounce(body: Body) {
+  if (body.dragging || body.vy < -0.8) {
+    return true;
+  }
+
+  return stillLively(body) && body.rose;
+}
+
+function countBounce(body: Body) {
+  if (!stillLively(body) || !body.wasAirborne || body.counted || !body.rose) {
+    return;
+  }
+
+  body.bounces += 1;
+  body.counted = true;
+  body.rose = false;
+  body.lockY = body.y;
+  const rebound = [5.2, 3.6, 2.4][Math.min(2, body.bounces - 1)];
+  if (body.vy > -rebound) {
+    body.vy = -rebound;
+  }
+  if (body.bounces >= 3) {
+    body.live = false;
+  }
+}
+
+function tilt(body: Body) {
+  const lean = clamp(body.vx * 1.8, -18, 18);
+  const goal = clamp(body.restAngle + lean, -45, 45);
+  body.va += (goal - body.angle) * (body.dragging ? 0.2 : 0.05);
+  body.va *= body.dragging ? 0.7 : 0.9;
+  body.angle = clamp(body.angle + body.va, -45, 45);
+}
+
+function pose(body: Body) {
+  return `translate3d(${body.x}px, ${body.y}px, 0) rotate(${body.angle}deg)`;
+}
+
 export function TaskPile({
   tasks,
   onSelect,
@@ -78,6 +146,7 @@ export function TaskPile({
   const bodies = useRef(new Map<string, Body>());
   const nodes = useRef(new Map<string, HTMLButtonElement>());
   const frame = useRef(0);
+  const kickRef = useRef<() => void>(() => {});
   const tasksRef = useRef(tasks);
   const onSelectRef = useRef(onSelect);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -112,6 +181,7 @@ export function TaskPile({
         }
 
         const placed = placeBall(index, tasksRef.current.length, width, height);
+        const restAngle = Math.random() * 90 - 45;
         bodies.current.set(task.id, {
           id: task.id,
           x: placed.x,
@@ -120,6 +190,15 @@ export function TaskPile({
           vy: 0,
           tx: placed.x,
           ty: placed.y,
+          angle: restAngle,
+          restAngle,
+          va: 0,
+          bounces: 0,
+          counted: false,
+          rose: true,
+          lockY: placed.y,
+          live: false,
+          wasAirborne: false,
           dragging: false,
           moved: false,
           pointerId: null,
@@ -137,11 +216,12 @@ export function TaskPile({
 
         const maxX = width - 16 - size;
         const maxY = Math.max(8, height - 12 - size);
+        ensureMotion(body);
         body.x = clamp(body.x, 16, maxX);
         body.y = clamp(body.y, 8, maxY);
         node.style.width = `${size}px`;
         node.style.zIndex = body.dragging ? "40" : String(Math.round(body.y));
-        node.style.transform = `translate3d(${body.x}px, ${body.y}px, 0)`;
+        node.style.transform = pose(body);
       }
 
       setReady(true);
@@ -160,39 +240,52 @@ export function TaskPile({
       const list = [...bodies.current.values()];
 
       for (const body of list) {
+        ensureMotion(body);
+        body.counted = false;
         if (body.dragging) {
-          body.vx += (body.tx - body.x) * 0.16;
-          body.vy += (body.ty - body.y) * 0.16;
-          body.vx *= 0.78;
-          body.vy *= 0.78;
+          const follow = 0.42;
+          body.vx = clamp((body.tx - body.x) * follow, -DRAG_SPEED, DRAG_SPEED);
+          body.vy = clamp((body.ty - body.y) * follow, -DRAG_SPEED, DRAG_SPEED);
           moving = true;
+        } else if (
+          !stillLively(body) &&
+          Math.abs(body.vx) < 0.35 &&
+          Math.abs(body.vy) < 0.35 &&
+          supported(body, list, size, floorY)
+        ) {
+          body.vx = 0;
+          body.vy = 0;
         } else {
-          const resting =
-            Math.abs(body.vx) < 0.35 &&
-            Math.abs(body.vy) < 0.35 &&
-            supported(body, list, size, floorY);
-
-          if (resting) {
-            body.vx = 0;
-            body.vy = 0;
-          } else {
-            body.vy += 0.1;
-            body.vx *= 0.996;
-            moving = true;
-            rollOffCrown(body, list, size, floorY);
-          }
+          body.vy += 0.1;
+          body.vx *= 0.996;
+          moving = true;
+          rollOffCrown(body, list, size, floorY);
         }
 
+        tilt(body);
         body.x += body.vx;
         body.y += body.vy;
         keepInside(body, bounds);
       }
 
       for (let pass = 0; pass < 4; pass += 1) {
+        liftCrowded(list, size, bounds);
         for (let index = 0; index < list.length; index += 1) {
           for (let other = index + 1; other < list.length; other += 1) {
-            bounceApart(list[index], list[other], size, bounds);
+            bounceApart(list[index], list[other], size, bounds, pass);
           }
+        }
+      }
+
+      for (let pass = 0; pass < 6; pass += 1) {
+        liftCrowded(list, size, bounds);
+        for (let index = 0; index < list.length; index += 1) {
+          for (let other = index + 1; other < list.length; other += 1) {
+            unwedge(list[index], list[other], size, bounds);
+          }
+        }
+        for (const body of list) {
+          seatInPocket(body, list, size, bounds);
         }
       }
 
@@ -204,6 +297,14 @@ export function TaskPile({
 
       for (const body of list) {
         keepInside(body, bounds);
+        const grounded = body.y >= floorY - 1 || overlapsAny(body, list, size * CONTACT);
+        if (body.lockY - body.y > 20) {
+          body.rose = true;
+        }
+        body.wasAirborne = !body.dragging && !grounded;
+        if (Math.abs(body.va) > 0.15) {
+          moving = true;
+        }
       }
 
       const touching = !pairsOverlap(list, size);
@@ -234,7 +335,7 @@ export function TaskPile({
 
         node.style.width = `${size}px`;
         node.style.zIndex = body.dragging ? "40" : String(Math.round(body.y));
-        node.style.transform = `translate3d(${body.x}px, ${body.y}px, 0)`;
+        node.style.transform = pose(body);
       }
 
       if (moving) {
@@ -249,6 +350,7 @@ export function TaskPile({
         frame.current = requestAnimationFrame(step);
       }
     };
+    kickRef.current = kick;
 
     paint();
     const observer = new ResizeObserver(() => {
@@ -301,6 +403,13 @@ export function TaskPile({
         const task = tasksRef.current.find((item) => item.id === body.id);
         if (body.dragging) {
           body.dragging = false;
+          body.live = true;
+          body.bounces = 0;
+          body.wasAirborne = true;
+          body.rose = true;
+          body.lockY = body.y;
+          body.vx = clamp(body.vx, -DRAG_SPEED, DRAG_SPEED);
+          body.vy = clamp(body.vy, -DRAG_SPEED, DRAG_SPEED);
           setActiveId(null);
           kick();
         } else if (task && event.type !== "pointercancel") {
@@ -335,6 +444,8 @@ export function TaskPile({
     body.dragging = false;
     body.grabX = event.clientX;
     body.grabY = event.clientY;
+    body.va += body.angle > 0 ? -8 : 8;
+    kickRef.current();
     const rect = element.getBoundingClientRect();
     const size = (rect.width - 32) * BALL_RATIO;
     body.tx = clamp(event.clientX - rect.left - size / 2, 16, rect.width - 16 - size);
@@ -372,7 +483,7 @@ export function TaskPile({
               }}
               onPointerDown={(event) => grab(event, task)}
               onContextMenu={(event) => event.preventDefault()}
-              className={`absolute top-0 left-0 aspect-square touch-none ${
+              className={`absolute top-0 left-0 origin-center aspect-square touch-none ${
                 active ? "cursor-grabbing" : "cursor-grab"
               }`}
             >
@@ -407,11 +518,11 @@ function pairsOverlap(list: Body[], size: number) {
 }
 
 function supported(body: Body, list: Body[], size: number, floorY: number) {
-  if (body.y >= floorY - 2) {
+  const min = size * CONTACT;
+  if (body.y >= floorY - 2 && !overlapsAny(body, list, min)) {
     return true;
   }
 
-  const gap = size * CONTACT;
   const under = list.filter((other) => {
     if (other === body) {
       return false;
@@ -419,11 +530,134 @@ function supported(body: Body, list: Body[], size: number, floorY: number) {
 
     const dx = other.x - body.x;
     const dy = other.y - body.y;
-    return dy > gap * 0.45 && dy < gap * 1.15 && Math.abs(dx) < gap * 0.72;
+    const distance = Math.hypot(dx, dy);
+    return dy > min * 0.25 && distance <= min * 1.08 && Math.abs(dx) < min * 0.96;
   });
-  const left = under.some((other) => other.x < body.x - gap * 0.15);
-  const right = under.some((other) => other.x > body.x + gap * 0.15);
+  const left = under.some((other) => other.x < body.x - min * 0.12);
+  const right = under.some((other) => other.x > body.x + min * 0.12);
   return left && right;
+}
+
+function overlapsAny(body: Body, list: Body[], min: number) {
+  return list.some((other) => {
+    if (other === body) {
+      return false;
+    }
+    const dx = other.x - body.x;
+    const dy = other.y - body.y;
+    return dx * dx + dy * dy < (min - 0.5) * (min - 0.5);
+  });
+}
+
+function seatInPocket(body: Body, list: Body[], size: number, bounds: Bounds) {
+  if (body.dragging || keepsBounce(body) || Math.hypot(body.vx, body.vy) > 1.2) {
+    return;
+  }
+
+  const min = size * CONTACT;
+  let left: Body | null = null;
+  let right: Body | null = null;
+  for (const other of list) {
+    if (other === body || other.y <= body.y + 4) {
+      continue;
+    }
+    if (other.x < body.x && (!left || other.x > left.x)) {
+      left = other;
+    }
+    if (other.x > body.x && (!right || other.x < right.x)) {
+      right = other;
+    }
+  }
+
+  if (!left || !right) {
+    return;
+  }
+
+  const span = right.x - left.x;
+  if (span <= min * 0.2 || span >= min * 2) {
+    return;
+  }
+
+  const mid = (left.x + right.x) / 2;
+  body.x += clamp((mid - body.x) * 0.18, -2, 2);
+  const half = Math.min(Math.abs(body.x - left.x), Math.abs(right.x - body.x), min - 0.5);
+  const pocket = Math.min(left.y, right.y) - Math.sqrt(min * min - half * half);
+  if (pocket >= bounds.minY && body.y > pocket) {
+    body.y -= Math.min(body.y - pocket, 3);
+    if (body.vy > 0) {
+      body.vy = 0;
+    }
+  }
+}
+
+function liftCrowded(list: Body[], size: number, bounds: Bounds) {
+  const min = size * CONTACT;
+  for (const body of list) {
+    if (body.dragging || keepsBounce(body) || Math.hypot(body.vx, body.vy) > 1.2) {
+      continue;
+    }
+
+    const hits = list.filter((other) => {
+      if (other === body) {
+        return false;
+      }
+      return Math.hypot(other.x - body.x, other.y - body.y) < min - 0.25;
+    });
+    const left = hits.some((other) => other.x < body.x - 4);
+    const right = hits.some((other) => other.x > body.x + 4);
+    if (!left || !right) {
+      continue;
+    }
+
+    const stay = hits.reduce((closest, other) =>
+      Math.abs(other.x - body.x) < Math.abs(closest.x - body.x) ? other : closest,
+    );
+    const horizontal = Math.min(Math.abs(body.x - stay.x), min - 0.5);
+    const targetY = stay.y - Math.sqrt(min * min - horizontal * horizontal);
+    if (targetY < bounds.minY || body.y <= targetY) {
+      continue;
+    }
+
+    body.y -= Math.min(body.y - targetY, 3);
+    if (body.vy > 0) {
+      body.vy = 0;
+    }
+  }
+}
+
+function unwedge(a: Body, b: Body, size: number, bounds: Bounds) {
+  if (a.dragging || b.dragging || keepsBounce(a) || keepsBounce(b)) {
+    return;
+  }
+
+  if (Math.hypot(a.vx, a.vy) > 1.2 || Math.hypot(b.vx, b.vy) > 1.2) {
+    return;
+  }
+
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const distance = Math.hypot(dx, dy) || 0.01;
+  const min = size * CONTACT;
+  if (distance >= min - 0.25) {
+    return;
+  }
+
+  const rise = a.y < b.y - 0.5 ? a : b.y < a.y - 0.5 ? b : null;
+  if (!rise) {
+    return;
+  }
+
+  const stay = rise === a ? b : a;
+  const horizontal = Math.min(Math.abs(rise.x - stay.x), min - 0.5);
+  const targetY = stay.y - Math.sqrt(min * min - horizontal * horizontal);
+  if (targetY < bounds.minY || rise.y <= targetY) {
+    return;
+  }
+
+  rise.y -= Math.min(rise.y - targetY, 3);
+  if (rise.vy > 0) {
+    rise.vy = 0;
+  }
 }
 
 function rollOffCrown(body: Body, list: Body[], size: number, floorY: number) {
@@ -450,7 +684,7 @@ function rollOffCrown(body: Body, list: Body[], size: number, floorY: number) {
   body.vx += direction * 0.06;
 }
 
-function bounceApart(a: Body, b: Body, size: number, bounds: Bounds) {
+function bounceApart(a: Body, b: Body, size: number, bounds: Bounds, pass: number) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const distance = Math.hypot(dx, dy) || 0.01;
@@ -490,13 +724,23 @@ function bounceApart(a: Body, b: Body, size: number, bounds: Bounds) {
   b.y += ny * shareB;
 
   const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-  if (closing > 0.35) {
-    const speed = Math.hypot(a.vx, a.vy) + Math.hypot(b.vx, b.vy);
-    const impulse = closing * (speed < 1.2 ? 0.35 : 0.8);
+  const lively = (stillLively(a) && a.wasAirborne) || (stillLively(b) && b.wasAirborne);
+  if (pass === 0 && closing > 0.2) {
+    const index = Math.min(2, Math.max(stillLively(a) ? a.bounces : 0, stillLively(b) ? b.bounces : 0));
+    const restitution = lively ? [0.5, 0.38, 0.28][index] : 0.4;
+    const minLeave = lively ? [5.2, 3.6, 2.4][index] : 0;
+    const approach = Math.max(closing, 0);
+    const leave = Math.max(approach * restitution, minLeave);
+    const impulse = (approach + leave) / 2;
     a.vx -= impulse * nx;
     a.vy -= impulse * ny;
     b.vx += impulse * nx;
     b.vy += impulse * ny;
+    const tangent = (a.vx - b.vx) * -ny + (a.vy - b.vy) * nx;
+    a.va += tangent * 0.04;
+    b.va -= tangent * 0.04;
+    countBounce(a);
+    countBounce(b);
   }
 }
 
@@ -508,8 +752,12 @@ function separateSolid(free: Body, held: Body, nx: number, ny: number, overlap: 
 
   const push = (held.vx - free.vx) * nx + (held.vy - free.vy) * ny;
   if (move > 0 && push > 0) {
-    free.vx += nx * push * 0.85;
-    free.vy += ny * push * 0.85;
+    const outward = free.vx * nx + free.vy * ny;
+    const nudge = Math.min(3, Math.max(outward, 1.2));
+    if (outward < nudge) {
+      free.vx += nx * (nudge - outward);
+      free.vy += ny * (nudge - outward);
+    }
   }
 
   const leftover = overlap - move;
@@ -517,16 +765,15 @@ function separateSolid(free: Body, held: Body, nx: number, ny: number, overlap: 
     return;
   }
 
-  held.x -= nx * leftover;
-  held.y -= ny * leftover;
+  const step = Math.min(leftover, DRAG_SPEED);
+  held.x -= nx * step;
+  held.y -= ny * step;
   keepInside(held, bounds);
   const into = held.vx * nx + held.vy * ny;
   if (into > 0) {
     held.vx -= into * nx;
     held.vy -= into * ny;
   }
-  held.tx = held.x;
-  held.ty = held.y;
 }
 
 function roomAlong(body: Body, nx: number, ny: number, bounds: Bounds) {
@@ -562,14 +809,20 @@ function keepInside(body: Body, bounds: Bounds) {
     if (body.vy < 0) {
       body.vy = Math.abs(body.vy) * 0.45;
     }
-  } else if (body.y > bounds.maxY) {
+  } else   if (body.y > bounds.maxY) {
     body.y = bounds.maxY;
-    if (body.vy > 1.15) {
-      body.vy = -body.vy * 0.45;
+    const lively = stillLively(body) && body.wasAirborne;
+    if (lively && body.vy > 0) {
+      const index = Math.min(2, body.bounces);
+      const rebound = [5.2, 3.6, 2.4][index];
+      body.vy = -Math.max(rebound, body.vy * [0.5, 0.38, 0.28][index]);
+      countBounce(body);
+    } else if (body.vy > 1.15) {
+      body.vy = -body.vy * 0.5;
     } else if (body.vy > 0) {
       body.vy = 0;
     }
-    body.vx *= 0.94;
+    body.vx *= lively ? 0.98 : 0.94;
   }
 }
 
@@ -581,7 +834,7 @@ type Bounds = {
 };
 
 function settleTouch(a: Body, b: Body, size: number) {
-  if (a.dragging || b.dragging) {
+  if (a.dragging || b.dragging || stillLively(a) || stillLively(b)) {
     return;
   }
 
