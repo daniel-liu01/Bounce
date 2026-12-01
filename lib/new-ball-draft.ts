@@ -4,6 +4,7 @@ export type NewBallDraft = {
   name: string;
   notes: string;
   ballId: string;
+  taskId?: string;
 };
 
 export function readDraft(): NewBallDraft | null {
@@ -19,6 +20,10 @@ export function readDraft(): NewBallDraft | null {
 
     const draft = JSON.parse(raw) as NewBallDraft;
     if (typeof draft.name !== "string" || !draft.ballId) {
+      return null;
+    }
+
+    if (draft.taskId != null && typeof draft.taskId !== "string") {
       return null;
     }
 

@@ -28,9 +28,11 @@ export function StepHeader({
         </svg>
       </Link>
       <div>
-        <p className="text-[11px] font-medium tracking-[0.16em] text-muted uppercase">
-          {step}
-        </p>
+        {step ? (
+          <p className="text-[11px] font-medium tracking-[0.16em] text-muted uppercase">
+            {step}
+          </p>
+        ) : null}
         <h1 className="text-[1.7rem] leading-tight font-semibold text-foreground">
           {title}
         </h1>

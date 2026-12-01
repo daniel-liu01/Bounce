@@ -1,19 +1,59 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppNav } from "@/components/app-nav";
+import { TaskOverlay } from "@/components/task-overlay";
 import { TaskPile } from "@/components/task-pile";
 import { TodayDate } from "@/components/today-date";
-import { loadTasks, tasksForToday, type SavedTask } from "@/lib/saved-tasks";
+import { writeDraft } from "@/lib/new-ball-draft";
+import { loadTasks, removeTask, tasksForToday, type SavedTask } from "@/lib/saved-tasks";
 
 export function HomeScreen() {
+  const router = useRouter();
   const [tasks, setTasks] = useState<SavedTask[]>([]);
+  const [selected, setSelected] = useState<SavedTask | null>(null);
 
   useEffect(() => {
-    setTasks(tasksForToday(loadTasks()));
+    const today = tasksForToday(loadTasks());
+    setTasks(today);
+    setSelected((current) =>
+      current && today.some((task) => task.id === current.id) ? current : null,
+    );
   }, []);
 
+  function refresh() {
+    setTasks(tasksForToday(loadTasks()));
+  }
+
+  function completeSelected() {
+    if (!selected) {
+      return;
+    }
+
+    removeTask(selected.id);
+    setSelected(null);
+    refresh();
+  }
+
+  function rescheduleSelected() {
+    if (!selected) {
+      return;
+    }
+
+    writeDraft({
+      name: selected.name,
+      notes: selected.notes,
+      ballId: selected.ballId,
+      taskId: selected.id,
+    });
+    setSelected(null);
+    router.push("/new/place");
+  }
+
+  const openTask =
+    selected && tasks.some((task) => task.id === selected.id) ? selected : null;
   const countLabel = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
 
   return (
@@ -45,11 +85,19 @@ export function HomeScreen() {
         </div>
       </header>
       <div className="flex w-full flex-1 items-end pb-3">
-        <TaskPile tasks={tasks} />
+        <TaskPile tasks={tasks} onSelect={setSelected} />
       </div>
       <div className="px-6 pb-6">
         <AppNav />
       </div>
+      {openTask ? (
+        <TaskOverlay
+          task={openTask}
+          onClose={() => setSelected(null)}
+          onComplete={completeSelected}
+          onReschedule={rescheduleSelected}
+        />
+      ) : null}
     </main>
   );
 }

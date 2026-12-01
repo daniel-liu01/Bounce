@@ -33,9 +33,22 @@ export function loadTasks(): SavedTask[] {
   }
 }
 
-export function saveTask(task: SavedTask) {
-  const tasks = [...loadTasks(), task];
+function storeTasks(tasks: SavedTask[]) {
   window.localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+}
+
+export function saveTask(task: SavedTask) {
+  storeTasks([...loadTasks(), task]);
+}
+
+export function updateTask(id: string, patch: Partial<SavedTask>) {
+  storeTasks(
+    loadTasks().map((task) => (task.id === id ? { ...task, ...patch, id: task.id } : task)),
+  );
+}
+
+export function removeTask(id: string) {
+  storeTasks(loadTasks().filter((task) => task.id !== id));
 }
 
 export function tasksForToday(tasks: SavedTask[], today = new Date()) {

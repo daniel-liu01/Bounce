@@ -6,7 +6,7 @@ import { BallFace } from "@/components/ball-face";
 import { StepHeader } from "@/components/step-header";
 import { rememberBall } from "@/lib/balls";
 import { readDraft, clearDraft, type NewBallDraft } from "@/lib/new-ball-draft";
-import { ballById, isoDate, saveTask } from "@/lib/saved-tasks";
+import { ballById, isoDate, loadTasks, saveTask, updateTask } from "@/lib/saved-tasks";
 
 const weekdays = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -44,9 +44,16 @@ export function PlaceBallScreen() {
     }
 
     const today = new Date();
+    const existing = stored.taskId
+      ? loadTasks().find((task) => task.id === stored.taskId)
+      : undefined;
+    const selectedDate = existing?.date ? dateFromIso(existing.date) : today;
+
     setDraft(stored);
-    setSelected(today);
-    setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    setMode(existing && !existing.date ? "anytime" : "day");
+    setSelected(selectedDate);
+    setVisibleMonth(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+    setTime(existing?.time ?? "");
   }, [router]);
 
   const cells = useMemo(
@@ -78,23 +85,35 @@ export function PlaceBallScreen() {
   }
 
   function confirm() {
-    saveTask({
-      id: crypto.randomUUID(),
-      name: draft!.name,
-      notes: draft!.notes,
-      ballId: ball.id,
-      color: ball.color,
-      date: mode === "anytime" ? null : isoDate(selected),
-      time: time || null,
-    });
-    rememberBall(ball.id);
+    const date = mode === "anytime" ? null : isoDate(selected);
+    const nextTime = time || null;
+
+    if (draft.taskId) {
+      updateTask(draft.taskId, { date, time: nextTime });
+    } else {
+      saveTask({
+        id: crypto.randomUUID(),
+        name: draft.name,
+        notes: draft.notes,
+        ballId: ball.id,
+        color: ball.color,
+        date,
+        time: nextTime,
+      });
+      rememberBall(ball.id);
+    }
+
     clearDraft();
     router.push("/");
   }
 
   return (
     <main className="flex min-h-dvh flex-col bg-background px-5 pt-6 pb-8 text-foreground">
-      <StepHeader step="Step 2 of 2" title="Place the ball" href="/new" />
+      <StepHeader
+        step={draft.taskId ? "" : "Step 2 of 2"}
+        title={draft.taskId ? "Reschedule" : "Place the ball"}
+        href={draft.taskId ? "/" : "/new"}
+      />
 
       <div className="mt-6 flex items-center gap-3">
         <BallFace ball={ball} className="size-14 shrink-0" />
@@ -224,6 +243,15 @@ export function PlaceBallScreen() {
       </div>
     </main>
   );
+}
+
+function dateFromIso(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) {
+    return new Date();
+  }
+
+  return new Date(year, month - 1, day);
 }
 
 function Chevron({ direction }: { direction: "left" | "right" }) {
