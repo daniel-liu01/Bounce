@@ -84,7 +84,7 @@ export function HomeScreen() {
           <p className="text-[15px] font-medium text-muted">{countLabel}</p>
         </div>
       </header>
-      <div className="flex w-full flex-1 items-end pb-3">
+      <div className="relative min-h-0 w-full flex-1 overflow-hidden">
         <TaskPile tasks={tasks} onSelect={setSelected} />
       </div>
       <div className="px-6 pb-6">
