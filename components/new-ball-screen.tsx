@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StepHeader } from "@/components/step-header";
 import { balls } from "@/lib/balls";
@@ -27,10 +26,10 @@ function MicIcon() {
 }
 
 export function NewBallScreen() {
-  const router = useRouter();
   const [ball, setBall] = useState(balls[0]);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const draft = readDraft();
@@ -38,22 +37,19 @@ export function NewBallScreen() {
       setName(draft.name);
       setNotes(draft.notes);
       setBall(balls.find((item) => item.id === draft.ballId) ?? balls[0]);
-      return;
+    } else {
+      setBall(balls[Math.floor(Math.random() * balls.length)] ?? balls[0]);
     }
-
-    setBall(balls[Math.floor(Math.random() * balls.length)] ?? balls[0]);
+    setReady(true);
   }, []);
 
-  function continueToCalendar(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
+  useEffect(() => {
+    if (!ready) {
       return;
     }
 
-    writeDraft({ name: trimmed, notes: notes.trim(), ballId: ball.id });
-    router.push("/new/place");
-  }
+    writeDraft({ name: name.trim(), notes: notes.trim(), ballId: ball.id });
+  }, [ready, name, notes, ball]);
 
   return (
     <main className="flex min-h-dvh flex-col bg-background px-5 pt-6 text-foreground">
@@ -65,7 +61,7 @@ export function NewBallScreen() {
         style={{ backgroundColor: ball.color }}
       />
 
-      <form className="mt-12 flex flex-col gap-4" onSubmit={continueToCalendar}>
+      <form className="mt-8 flex flex-col gap-4" action="/new/place">
         <label className="block">
           <span className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
             Name
@@ -110,8 +106,19 @@ export function NewBallScreen() {
 
         <button
           type="submit"
-          disabled={!name.trim()}
-          className="mt-2 h-14 rounded-full bg-foreground text-lg font-medium text-white disabled:opacity-40"
+          onPointerDown={(event) => {
+            if (event.button !== 0) {
+              return;
+            }
+
+            writeDraft({
+              name: name.trim(),
+              notes: notes.trim(),
+              ballId: ball.id,
+            });
+            window.location.assign("/new/place");
+          }}
+          className="relative z-10 mt-2 flex h-14 w-full cursor-pointer items-center justify-center rounded-full bg-foreground text-lg font-medium text-white"
         >
           Continue
         </button>

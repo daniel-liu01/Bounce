@@ -18,7 +18,7 @@ export function readDraft(): NewBallDraft | null {
     }
 
     const draft = JSON.parse(raw) as NewBallDraft;
-    if (!draft.name || !draft.ballId) {
+    if (typeof draft.name !== "string" || !draft.ballId) {
       return null;
     }
 
