@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BallFace } from "@/components/ball-face";
 import { StepHeader } from "@/components/step-header";
@@ -29,6 +29,7 @@ function MicIcon() {
 }
 
 export function NewBallScreen() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const editTaskId = searchParams.get("task") ?? undefined;
   const [ball, setBall] = useState(balls[0]);
@@ -136,7 +137,7 @@ export function NewBallScreen() {
           event.preventDefault();
           updateTask(taskId, { name: name.trim(), notes: notes.trim(), ballId: ball.id });
           clearDraft();
-          window.location.assign("/");
+          router.push("/", { transitionTypes: ["nav-back"] });
         }}
       >
         <label className="block">
@@ -199,10 +200,10 @@ export function NewBallScreen() {
             if (taskId) {
               updateTask(taskId, { name: nextName, notes: nextNotes, ballId: ball.id });
               clearDraft();
-              window.location.assign("/");
+              router.push("/", { transitionTypes: ["nav-back"] });
               return;
             }
-            window.location.assign("/new/place");
+            router.push("/new/place", { transitionTypes: ["nav-forward"] });
           }}
           className="relative z-10 mt-2 flex h-14 w-full cursor-pointer items-center justify-center rounded-full bg-foreground text-lg font-medium text-white"
         >

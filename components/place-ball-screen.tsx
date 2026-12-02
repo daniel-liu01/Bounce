@@ -39,7 +39,7 @@ export function PlaceBallScreen() {
   useEffect(() => {
     const stored = readDraft();
     if (!stored) {
-      router.replace("/new");
+      router.replace("/new", { transitionTypes: ["nav-back"] });
       return;
     }
 
@@ -90,21 +90,25 @@ export function PlaceBallScreen() {
 
     if (draft.taskId) {
       updateTask(draft.taskId, { date, time: nextTime });
-    } else {
-      saveTask({
-        id: crypto.randomUUID(),
-        name: draft.name,
-        notes: draft.notes,
-        ballId: ball.id,
-        color: ball.color,
-        date,
-        time: nextTime,
-      });
-      rememberBall(ball.id);
+      clearDraft();
+      router.push("/", { transitionTypes: ["nav-back"] });
+      return;
     }
 
+    saveTask({
+      id: crypto.randomUUID(),
+      name: draft.name,
+      notes: draft.notes,
+      ballId: ball.id,
+      color: ball.color,
+      date,
+      time: nextTime,
+    });
+    rememberBall(ball.id);
     clearDraft();
-    router.push("/");
+    router.push(`/new/added?ball=${encodeURIComponent(ball.id)}`, {
+      transitionTypes: ["nav-forward"],
+    });
   }
 
   return (

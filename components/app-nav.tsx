@@ -54,6 +54,7 @@ export function AppNav() {
       <Link
         href="/"
         aria-current="page"
+        transitionTypes={["nav-back"]}
         className="flex w-16 flex-col items-center gap-1 text-foreground"
       >
         <TodayIcon />

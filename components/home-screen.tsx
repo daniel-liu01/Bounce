@@ -49,7 +49,7 @@ export function HomeScreen() {
       taskId: selected.id,
     });
     setSelected(null);
-    router.push("/new/place");
+    router.push("/new/place", { transitionTypes: ["nav-forward"] });
   }
 
   function editSelected() {
@@ -64,7 +64,9 @@ export function HomeScreen() {
       taskId: selected.id,
     });
     setSelected(null);
-    router.push(`/new?task=${encodeURIComponent(selected.id)}`);
+    router.push(`/new?task=${encodeURIComponent(selected.id)}`, {
+      transitionTypes: ["nav-forward"],
+    });
   }
 
   function startNewTask(event: MouseEvent<HTMLAnchorElement>) {
@@ -73,7 +75,7 @@ export function HomeScreen() {
     if (readDraft()?.taskId) {
       clearDraft();
     }
-    router.push("/new");
+    router.push("/new", { transitionTypes: ["nav-forward"] });
   }
 
   const openTask =
@@ -88,6 +90,7 @@ export function HomeScreen() {
           <Link
             href="/new"
             aria-label="Add task"
+            transitionTypes={["nav-forward"]}
             onClick={startNewTask}
             className="flex size-14 shrink-0 items-center justify-center rounded-full bg-plus text-ink"
           >
