@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AppNav } from "@/components/app-nav";
+import { BallFace } from "@/components/ball-face";
 import { isBeforeDay, monthCells, startOfDay, WEEKDAYS } from "@/lib/calendar";
 import { isoDate, loadTasks, type SavedTask } from "@/lib/saved-tasks";
 
@@ -61,22 +62,27 @@ export function CalendarScreen() {
   return (
     <main className="flex min-h-dvh flex-col bg-background">
       <header className="px-7 pt-8">
-        <h1 className="text-xl font-medium tracking-[-0.02em] text-foreground">
+        <h1 className="-ml-0.5 text-[2.5rem] leading-none font-medium tracking-[-0.04em] text-foreground">
           Calendar
         </h1>
       </header>
 
-      <section className="mx-4 mt-5 flex min-h-0 flex-1 flex-col rounded-[28px] bg-white px-3 py-5 shadow-[0_8px_24px_rgba(51,67,62,0.05)] sm:mx-5 sm:px-5">
+      <div className="relative mx-5 mt-4 flex min-h-0 flex-1 flex-col">
+        <BallFace
+          ball="ball-1"
+          className="pointer-events-none absolute -top-16 right-2 z-0 size-[7.125rem]"
+        />
+        <section className="relative z-10 flex min-h-0 flex-1 flex-col rounded-[28px] bg-white px-3 py-4 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
         <div className="flex items-center justify-between px-1">
           <button
             type="button"
             aria-label="Previous month"
             onClick={() => shiftMonth(-1)}
-            className="flex size-11 items-center justify-center text-foreground"
+            className="flex size-9 items-center justify-center text-foreground"
           >
             <Chevron direction="left" />
           </button>
-          <h2 className="text-lg font-semibold text-foreground">
+          <h2 className="text-base font-semibold text-foreground">
             {visibleMonth.toLocaleDateString("en-US", {
               month: "long",
               year: "numeric",
@@ -86,21 +92,21 @@ export function CalendarScreen() {
             type="button"
             aria-label="Next month"
             onClick={() => shiftMonth(1)}
-            className="flex size-11 items-center justify-center text-foreground"
+            className="flex size-9 items-center justify-center text-foreground"
           >
             <Chevron direction="right" />
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-7 text-center text-sm font-medium tracking-wide text-muted">
+        <div className="mt-3 grid grid-cols-7 text-center text-xs font-medium tracking-wide text-muted">
           {WEEKDAYS.map((day, index) => (
-            <span key={`${day}-${index}`} className="py-1">
+            <span key={`${day}-${index}`} className="py-0.5">
               {day}
             </span>
           ))}
         </div>
 
-        <div className="mt-1 grid flex-1 grid-cols-7 grid-rows-6">
+        <div className="mt-1 grid flex-1 grid-cols-7 grid-rows-6 content-start">
           {cells.map((day) => {
             const key = isoDate(day);
             const inMonth = day.getMonth() === visibleMonth.getMonth();
@@ -124,10 +130,10 @@ export function CalendarScreen() {
                     transitionTypes: ["nav-forward"],
                   })
                 }
-                className="flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-2xl py-1"
+                className="flex min-h-[3.4rem] w-full flex-col items-center justify-center gap-1 rounded-xl py-0.5"
               >
                 <span
-                  className={`flex size-11 items-center justify-center rounded-full text-lg ${
+                  className={`flex size-9 items-center justify-center rounded-full text-base ${
                     isToday
                       ? "bg-foreground font-medium text-white"
                       : past || !inMonth
@@ -137,18 +143,18 @@ export function CalendarScreen() {
                 >
                   {day.getDate()}
                 </span>
-                <span className="flex h-3 items-center justify-center gap-1">
+                <span className="flex h-2.5 items-center justify-center gap-0.5">
                   {dots.map((task) => (
                     <span
                       key={task.id}
-                      className="size-2 rounded-full"
+                      className="size-1.5 rounded-full"
                       style={{ backgroundColor: task.color }}
                       aria-hidden="true"
                     />
                   ))}
                   {dayTasks.length > MAX_DOTS ? (
                     <span
-                      className="size-2 rounded-full bg-muted"
+                      className="size-1.5 rounded-full bg-muted"
                       aria-hidden="true"
                     />
                   ) : null}
@@ -157,7 +163,8 @@ export function CalendarScreen() {
             );
           })}
         </div>
-      </section>
+        </section>
+      </div>
 
       <div className="px-6 pt-6 pb-6">
         <AppNav />
