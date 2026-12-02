@@ -4,7 +4,7 @@ import { NewBallScreen } from "@/components/new-ball-screen";
 import { PageTransition } from "@/components/page-transition";
 
 export const metadata: Metadata = {
-  title: "New ball",
+  title: "New Task",
 };
 
 export default function NewBallPage() {

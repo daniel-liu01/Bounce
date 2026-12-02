@@ -119,7 +119,7 @@ export function NewBallScreen() {
     <main className="flex min-h-dvh flex-col bg-background px-5 pt-6 text-foreground">
       <StepHeader
         step={taskId ? "" : "Step 1 of 2"}
-        title={taskId ? "Edit" : "New ball"}
+        title={taskId ? "Edit" : "New Task"}
         href="/"
         onBack={taskId ? () => clearDraft() : undefined}
       />
