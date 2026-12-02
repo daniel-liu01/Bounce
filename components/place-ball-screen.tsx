@@ -6,18 +6,8 @@ import { BallFace } from "@/components/ball-face";
 import { StepHeader } from "@/components/step-header";
 import { rememberBall } from "@/lib/balls";
 import { readDraft, clearDraft, type NewBallDraft } from "@/lib/new-ball-draft";
+import { monthCells, WEEKDAYS } from "@/lib/calendar";
 import { ballById, isoDate, loadTasks, saveTask, updateTask } from "@/lib/saved-tasks";
-
-const weekdays = ["M", "T", "W", "T", "F", "S", "S"];
-
-function monthCells(year: number, month: number) {
-  const first = new Date(year, month, 1);
-  const lead = (first.getDay() + 6) % 7;
-  const start = new Date(year, month, 1 - lead);
-  return Array.from({ length: 42 }, (_, index) => {
-    return new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
-  });
-}
 
 function ClockIcon() {
   return (
@@ -177,7 +167,7 @@ export function PlaceBallScreen() {
             </button>
           </div>
           <div className="mt-3 grid grid-cols-7 text-center text-[11px] font-medium tracking-wide text-muted">
-            {weekdays.map((day, index) => (
+            {WEEKDAYS.map((day, index) => (
               <span key={`${day}-${index}`}>{day}</span>
             ))}
           </div>

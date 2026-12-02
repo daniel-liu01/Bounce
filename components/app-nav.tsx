@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 function TodayIcon() {
   return (
@@ -46,6 +49,10 @@ function AnytimeIcon() {
 }
 
 export function AppNav() {
+  const pathname = usePathname();
+  const onToday = pathname === "/";
+  const onCalendar = pathname === "/calendar" || pathname.startsWith("/calendar/");
+
   return (
     <nav
       aria-label="Primary"
@@ -53,17 +60,26 @@ export function AppNav() {
     >
       <Link
         href="/"
-        aria-current="page"
+        aria-current={onToday ? "page" : undefined}
         transitionTypes={["nav-back"]}
-        className="flex w-16 flex-col items-center gap-1 text-foreground"
+        className={`flex w-16 flex-col items-center gap-1 ${
+          onToday ? "text-foreground" : "text-muted"
+        }`}
       >
         <TodayIcon />
         <span className="text-[11px]">Today</span>
       </Link>
-      <button type="button" className="flex w-16 flex-col items-center gap-1 text-muted">
+      <Link
+        href="/calendar"
+        aria-current={onCalendar ? "page" : undefined}
+        transitionTypes={onCalendar ? ["nav-back"] : ["nav-forward"]}
+        className={`flex w-16 flex-col items-center gap-1 ${
+          onCalendar ? "text-foreground" : "text-muted"
+        }`}
+      >
         <CalendarIcon />
         <span className="text-[11px]">Calendar</span>
-      </button>
+      </Link>
       <button type="button" className="flex w-16 flex-col items-center gap-1 text-muted">
         <AnytimeIcon />
         <span className="text-[11px]">Anytime</span>
