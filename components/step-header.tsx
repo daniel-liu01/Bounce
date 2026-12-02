@@ -4,16 +4,19 @@ export function StepHeader({
   step,
   title,
   href,
+  onBack,
 }: {
   step: string;
   title: string;
   href: string;
+  onBack?: () => void;
 }) {
   return (
     <header className="flex items-center gap-3">
       <Link
         href={href}
         aria-label="Back"
+        onClick={onBack}
         className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-foreground shadow-[0_2px_8px_rgba(51,67,62,0.08)]"
       >
         <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">

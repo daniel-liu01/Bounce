@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { AppNav } from "@/components/app-nav";
 import { TaskOverlay } from "@/components/task-overlay";
 import { TaskPile } from "@/components/task-pile";
@@ -64,13 +64,16 @@ export function HomeScreen() {
       taskId: selected.id,
     });
     setSelected(null);
-    router.push("/new");
+    router.push(`/new?task=${encodeURIComponent(selected.id)}`);
   }
 
-  function startNewTask() {
+  function startNewTask(event: MouseEvent<HTMLAnchorElement>) {
+    // Always enter the create URL (no ?task=) and drop any abandoned edit draft.
+    event.preventDefault();
     if (readDraft()?.taskId) {
       clearDraft();
     }
+    router.push("/new");
   }
 
   const openTask =

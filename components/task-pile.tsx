@@ -496,7 +496,7 @@ export function TaskPile({
                 }`}
               />
               <span className="pointer-events-none absolute bottom-[18%] left-1/2 w-[62%] -translate-x-1/2 truncate text-center text-[18px] leading-none font-semibold text-foreground">
-                {firstWord(task.name)}
+                {label}
               </span>
             </button>
           </li>
@@ -504,11 +504,6 @@ export function TaskPile({
       })}
     </ul>
   );
-}
-
-function firstWord(name: string) {
-  const word = name.trim().split(/\s+/)[0];
-  return word || "Untitled";
 }
 
 function pairsOverlap(list: Body[], size: number) {

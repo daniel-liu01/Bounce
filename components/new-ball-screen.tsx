@@ -1,11 +1,12 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BallFace } from "@/components/ball-face";
 import { StepHeader } from "@/components/step-header";
 import { balls, pickNextBall } from "@/lib/balls";
 import { clearDraft, readDraft, writeDraft } from "@/lib/new-ball-draft";
-import { updateTask } from "@/lib/saved-tasks";
+import { loadTasks, updateTask } from "@/lib/saved-tasks";
 
 function MicIcon() {
   return (
@@ -28,6 +29,8 @@ function MicIcon() {
 }
 
 export function NewBallScreen() {
+  const searchParams = useSearchParams();
+  const editTaskId = searchParams.get("task") ?? undefined;
   const [ball, setBall] = useState(balls[0]);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
@@ -35,21 +38,73 @@ export function NewBallScreen() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const draft = readDraft();
-    const savedBall = draft ? balls.find((item) => item.id === draft.ballId) : undefined;
+    setReady(false);
 
-    if (draft && savedBall) {
-      setName(draft.name);
-      setNotes(draft.notes);
+    if (editTaskId) {
+      const draft = readDraft();
+      const saved = loadTasks().find((task) => task.id === editTaskId);
+      const source =
+        draft?.taskId === editTaskId
+          ? draft
+          : saved
+            ? {
+                name: saved.name,
+                notes: saved.notes,
+                ballId: saved.ballId,
+                taskId: saved.id,
+              }
+            : null;
+      const savedBall = source
+        ? balls.find((item) => item.id === source.ballId)
+        : undefined;
+
+      if (source && savedBall) {
+        setName(source.name);
+        setNotes(source.notes);
+        setBall(savedBall);
+        setTaskId(editTaskId);
+        writeDraft({
+          name: source.name,
+          notes: source.notes,
+          ballId: savedBall.id,
+          taskId: editTaskId,
+        });
+        setReady(true);
+        return;
+      }
+    }
+
+    const draft = readDraft();
+    if (draft?.taskId) {
+      clearDraft();
+    }
+
+    const freshDraft = draft && !draft.taskId ? draft : null;
+    const savedBall = freshDraft
+      ? balls.find((item) => item.id === freshDraft.ballId)
+      : undefined;
+
+    if (freshDraft && savedBall) {
+      setName(freshDraft.name);
+      setNotes(freshDraft.notes);
       setBall(savedBall);
-      setTaskId(draft.taskId);
+      setTaskId(undefined);
+      writeDraft({
+        name: freshDraft.name,
+        notes: freshDraft.notes,
+        ballId: savedBall.id,
+      });
     } else {
       const next = pickNextBall();
+      setName("");
+      setNotes("");
       setBall(next);
+      setTaskId(undefined);
       writeDraft({ name: "", notes: "", ballId: next.id });
     }
+
     setReady(true);
-  }, []);
+  }, [editTaskId]);
 
   useEffect(() => {
     if (!ready) {
@@ -65,6 +120,7 @@ export function NewBallScreen() {
         step={taskId ? "" : "Step 1 of 2"}
         title={taskId ? "Edit" : "New ball"}
         href="/"
+        onBack={taskId ? () => clearDraft() : undefined}
       />
 
       <BallFace ball={ball} className="mx-auto mt-14 size-28" />
