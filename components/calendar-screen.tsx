@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AppNav } from "@/components/app-nav";
 import { isBeforeDay, monthCells, startOfDay, WEEKDAYS } from "@/lib/calendar";
@@ -8,6 +9,7 @@ import { isoDate, loadTasks, type SavedTask } from "@/lib/saved-tasks";
 const MAX_DOTS = 4;
 
 export function CalendarScreen() {
+  const router = useRouter();
   const [tasks, setTasks] = useState<SavedTask[]>([]);
   const [today, setToday] = useState<Date | null>(null);
   const [visibleMonth, setVisibleMonth] = useState<Date | null>(null);
@@ -117,6 +119,11 @@ export function CalendarScreen() {
                   day: "numeric",
                   year: "numeric",
                 })}
+                onClick={() =>
+                  router.push(`/calendar/${key}`, {
+                    transitionTypes: ["nav-forward"],
+                  })
+                }
                 className="flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-2xl py-1"
               >
                 <span

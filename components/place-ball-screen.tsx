@@ -7,7 +7,14 @@ import { StepHeader } from "@/components/step-header";
 import { rememberBall } from "@/lib/balls";
 import { readDraft, clearDraft, type NewBallDraft } from "@/lib/new-ball-draft";
 import { monthCells, WEEKDAYS } from "@/lib/calendar";
-import { ballById, isoDate, loadTasks, saveTask, updateTask } from "@/lib/saved-tasks";
+import {
+  ballById,
+  dateFromIso,
+  isoDate,
+  loadTasks,
+  saveTask,
+  updateTask,
+} from "@/lib/saved-tasks";
 
 function ClockIcon() {
   return (
@@ -37,7 +44,9 @@ export function PlaceBallScreen() {
     const existing = stored.taskId
       ? loadTasks().find((task) => task.id === stored.taskId)
       : undefined;
-    const selectedDate = existing?.date ? dateFromIso(existing.date) : today;
+    const selectedDate = existing?.date
+      ? (dateFromIso(existing.date) ?? today)
+      : today;
 
     setDraft(stored);
     setMode(existing && !existing.date ? "anytime" : "day");
@@ -237,15 +246,6 @@ export function PlaceBallScreen() {
       </div>
     </main>
   );
-}
-
-function dateFromIso(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-  if (!year || !month || !day) {
-    return new Date();
-  }
-
-  return new Date(year, month - 1, day);
 }
 
 function Chevron({ direction }: { direction: "left" | "right" }) {
