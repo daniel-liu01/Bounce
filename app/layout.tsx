@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${lexend.variable} h-full antialiased`}>
+    <html lang="en" className={`${lexend.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full bg-stage font-sans text-foreground">
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var raw=localStorage.getItem("bounce-preferences");if(!raw)return;var prefs=JSON.parse(raw);var root=document.documentElement;if(prefs.textSize==="small"||prefs.textSize==="large")root.dataset.textSize=prefs.textSize;if(prefs.reduceMotion)root.dataset.reduceMotion="true";}catch(e){}})();`,
+            __html: `(function(){try{var raw=localStorage.getItem("bounce-preferences");if(!raw)return;var prefs=JSON.parse(raw);var root=document.documentElement;if(prefs.textSize==="small"||prefs.textSize==="large")root.dataset.textSize=prefs.textSize;if(prefs.reduceMotion)root.dataset.reduceMotion="true";if(prefs.darkMode)root.dataset.theme="dark";}catch(e){}})();`,
           }}
         />
         <PreferencesBoot />

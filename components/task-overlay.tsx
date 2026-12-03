@@ -80,7 +80,7 @@ export function TaskOverlay({
         <button
           type="button"
           onClick={onEdit}
-          className="mx-auto mt-3 flex h-9 items-center rounded-full bg-white px-4 text-sm font-medium text-foreground"
+          className="mx-auto mt-3 flex h-9 items-center rounded-full bg-surface px-4 text-sm font-medium text-foreground"
         >
           Edit
         </button>
@@ -88,14 +88,14 @@ export function TaskOverlay({
           <button
             type="button"
             onClick={onReschedule}
-            className="h-14 rounded-full bg-white text-base font-medium text-foreground"
+            className="h-14 rounded-full bg-surface text-base font-medium text-foreground"
           >
             Reschedule
           </button>
           <button
             type="button"
             onClick={onComplete}
-            className="h-14 rounded-full bg-foreground text-base font-medium text-white"
+            className="h-14 rounded-full bg-foreground text-base font-medium text-on-foreground"
           >
             Complete
           </button>

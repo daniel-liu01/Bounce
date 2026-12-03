@@ -132,7 +132,7 @@ export function PlaceBallScreen() {
           aria-pressed={mode === "day"}
           onClick={() => setMode("day")}
           className={`h-12 rounded-full text-sm font-medium ${
-            mode === "day" ? "bg-foreground text-white" : "bg-white text-foreground"
+            mode === "day" ? "bg-foreground text-on-foreground" : "bg-surface text-foreground"
           }`}
         >
           Pick a day
@@ -142,7 +142,7 @@ export function PlaceBallScreen() {
           aria-pressed={mode === "anytime"}
           onClick={() => setMode("anytime")}
           className={`h-12 rounded-full text-sm font-medium ${
-            mode === "anytime" ? "bg-foreground text-white" : "bg-white text-foreground"
+            mode === "anytime" ? "bg-foreground text-on-foreground" : "bg-surface text-foreground"
           }`}
         >
           Anytime
@@ -150,7 +150,7 @@ export function PlaceBallScreen() {
       </div>
 
       {mode === "day" ? (
-        <section className="mt-4 rounded-[28px] bg-white px-4 py-4 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+        <section className="mt-4 rounded-[28px] bg-surface px-4 py-4 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
           <div className="flex items-center justify-between px-1">
             <button
               type="button"
@@ -202,7 +202,7 @@ export function PlaceBallScreen() {
                   }}
                   className={`flex size-9 items-center justify-center rounded-full text-sm ${
                     selectedDay
-                      ? "bg-foreground font-medium text-white"
+                      ? "bg-foreground font-medium text-on-foreground"
                       : inMonth
                         ? "text-foreground"
                         : "text-muted"
@@ -221,7 +221,7 @@ export function PlaceBallScreen() {
           <ClockIcon />
           Time <span className="tracking-[0.08em]">(optional)</span>
         </span>
-        <span className="flex items-center rounded-full bg-white px-4">
+        <span className="flex items-center rounded-full bg-surface px-4">
           <input
             type="time"
             value={time}
@@ -239,7 +239,7 @@ export function PlaceBallScreen() {
         <button
           type="button"
           onClick={confirm}
-          className="h-14 w-full rounded-full bg-foreground text-lg font-medium text-white"
+          className="h-14 w-full rounded-full bg-foreground text-lg font-medium text-on-foreground"
         >
           Confirm
         </button>

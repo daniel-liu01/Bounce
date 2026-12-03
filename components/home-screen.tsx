@@ -92,7 +92,7 @@ export function HomeScreen() {
             aria-label="Add task"
             transitionTypes={["nav-forward"]}
             onClick={startNewTask}
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-plus text-ink"
+            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-plus text-foreground"
           >
             <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
               <path

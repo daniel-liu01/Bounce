@@ -76,7 +76,7 @@ export function CalendarScreen() {
           ball="ball-1"
           className="pointer-events-none absolute -top-16 right-2 z-0 size-[7.125rem]"
         />
-        <section className="relative z-10 rounded-[28px] bg-white px-3 pt-3 pb-2 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+        <section className="relative z-10 rounded-[28px] bg-surface px-3 pt-3 pb-2 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
         <div className="flex items-center justify-between px-1">
           <button
             type="button"
@@ -139,7 +139,7 @@ export function CalendarScreen() {
                 <span
                   className={`flex size-8 items-center justify-center rounded-full text-sm ${
                     isToday
-                      ? "bg-foreground font-medium text-white"
+                      ? "bg-foreground font-medium text-on-foreground"
                       : past || !inMonth
                         ? "text-muted"
                         : "text-foreground"
@@ -175,7 +175,7 @@ export function CalendarScreen() {
         {upcoming.length === 0 ? (
           <p className="mt-3 text-[length:var(--copy)] text-muted">Nothing coming up</p>
         ) : (
-          <ul className="mt-3 overflow-hidden rounded-[28px] bg-white shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+          <ul className="mt-3 overflow-hidden rounded-[28px] bg-surface shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
             {upcoming.map((task, index) => {
               const name = task.name.trim() || "Untitled";
               const notes = task.notes.trim();

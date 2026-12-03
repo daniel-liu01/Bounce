@@ -144,7 +144,7 @@ export function NewBallScreen() {
           <span className="mb-2 block text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
             Name
           </span>
-          <span className="flex items-center rounded-full border border-foreground/25 bg-white py-1 pr-1.5 pl-4">
+          <span className="flex items-center rounded-full border border-foreground/25 bg-surface py-1 pr-1.5 pl-4">
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
@@ -165,7 +165,7 @@ export function NewBallScreen() {
           <span className="mb-2 block text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
             Notes <span className="tracking-[0.08em]">(optional)</span>
           </span>
-          <span className="flex items-center rounded-full border border-foreground/10 bg-white py-1 pr-1.5 pl-4">
+          <span className="flex items-center rounded-full border border-foreground/10 bg-surface py-1 pr-1.5 pl-4">
             <input
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
@@ -205,7 +205,7 @@ export function NewBallScreen() {
             }
             router.push("/new/place", { transitionTypes: ["nav-forward"] });
           }}
-          className="relative z-10 mt-2 flex h-14 w-full cursor-pointer items-center justify-center rounded-full bg-foreground text-lg font-medium text-white"
+          className="relative z-10 mt-2 flex h-14 w-full cursor-pointer items-center justify-center rounded-full bg-foreground text-lg font-medium text-on-foreground"
         >
           {taskId ? "Save" : "Continue"}
         </button>

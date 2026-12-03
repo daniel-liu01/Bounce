@@ -5,11 +5,13 @@ export type TextSize = "small" | "default" | "large";
 export type Preferences = {
   textSize: TextSize;
   reduceMotion: boolean;
+  darkMode: boolean;
 };
 
 const defaults: Preferences = {
   textSize: "default",
   reduceMotion: false,
+  darkMode: false,
 };
 
 export function readPreferences(): Preferences {
@@ -30,6 +32,7 @@ export function readPreferences(): Preferences {
     return {
       textSize,
       reduceMotion: parsed.reduceMotion === true,
+      darkMode: parsed.darkMode === true,
     };
   } catch {
     return defaults;
@@ -49,6 +52,12 @@ export function applyPreferences(preferences: Preferences) {
     root.dataset.reduceMotion = "true";
   } else {
     delete root.dataset.reduceMotion;
+  }
+
+  if (preferences.darkMode) {
+    root.dataset.theme = "dark";
+  } else {
+    delete root.dataset.theme;
   }
 }
 

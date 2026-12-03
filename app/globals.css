@@ -7,10 +7,28 @@
   --plus: #e1ebd6;
   --stage: #e4e2de;
   --ink: #1c1b1f;
+  --surface: #ffffff;
+  --on-foreground: #ffffff;
+  --switch: #d5dbd8;
+  --knob: #ffffff;
   --copy: 15px;
   --copy-sm: 13px;
   --label: 11px;
   --ball-label: 18px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #232a27;
+  --foreground: #f3f6f3;
+  --muted: #9aa59f;
+  --plus: #3d5244;
+  --stage: #141918;
+  --ink: #050706;
+  --surface: #2c3430;
+  --on-foreground: #17211d;
+  --switch: #3a4440;
+  --knob: #f3f6f3;
 }
 
 html[data-text-size="small"] {
@@ -29,6 +47,46 @@ html[data-text-size="large"] {
   --ball-label: 20px;
 }
 
+@property --copy {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 15px;
+}
+
+@property --copy-sm {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 13px;
+}
+
+@property --label {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 11px;
+}
+
+@property --ball-label {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 18px;
+}
+
+html {
+  transition:
+    font-size 300ms ease-in-out,
+    --copy 300ms ease-in-out,
+    --copy-sm 300ms ease-in-out,
+    --label 300ms ease-in-out,
+    --ball-label 300ms ease-in-out;
+}
+
+body,
+body :where(*) {
+  transition-property: background-color, color, border-color, outline-color, fill, stroke;
+  transition-duration: 300ms;
+  transition-timing-function: ease-in-out;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -36,6 +94,10 @@ html[data-text-size="large"] {
   --color-plus: var(--plus);
   --color-stage: var(--stage);
   --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-on-foreground: var(--on-foreground);
+  --color-switch: var(--switch);
+  --color-knob: var(--knob);
   --font-sans: var(--font-lexend), sans-serif;
 }
 
@@ -142,6 +204,12 @@ body {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
+
+  html,
+  body,
+  body * {
+    transition-duration: 0s !important;
+  }
 }
 
 html[data-reduce-motion="true"] ::view-transition-old(*),
@@ -149,4 +217,10 @@ html[data-reduce-motion="true"] ::view-transition-new(*),
 html[data-reduce-motion="true"] ::view-transition-group(*) {
   animation-duration: 0s !important;
   animation-delay: 0s !important;
+}
+
+html[data-reduce-motion="true"],
+html[data-reduce-motion="true"] body,
+html[data-reduce-motion="true"] body * {
+  transition-duration: 0s !important;
 }

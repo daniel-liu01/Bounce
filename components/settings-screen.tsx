@@ -11,6 +11,39 @@ import {
   type TextSize,
 } from "@/lib/preferences";
 
+function SettingSwitch({
+  checked,
+  label,
+  onClick,
+}: {
+  checked: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onClick}
+      className={`relative h-8 w-14 shrink-0 rounded-full transition-[background-color] duration-300 ease-in-out ${
+        checked ? "bg-foreground" : "bg-[var(--switch)]"
+      }`}
+    >
+      <span
+        className={`absolute top-1 left-1 size-6 rounded-full shadow-[0_1px_3px_rgba(28,27,31,0.28)] ${
+          checked ? "bg-[var(--on-foreground)]" : "bg-[var(--knob)]"
+        }`}
+        style={{
+          transform: checked ? "translateX(1.5rem)" : "translateX(0)",
+          transition: "transform 300ms ease-in-out, background-color 300ms ease-in-out",
+        }}
+      />
+    </button>
+  );
+}
+
 const textSizes: { id: TextSize; label: string }[] = [
   { id: "small", label: "Small" },
   { id: "default", label: "Default" },
@@ -22,6 +55,7 @@ export function SettingsScreen() {
   const [preferences, setPreferences] = useState<Preferences>({
     textSize: "default",
     reduceMotion: false,
+    darkMode: false,
   });
   const [confirming, setConfirming] = useState(false);
 
@@ -53,12 +87,28 @@ export function SettingsScreen() {
           <h2 className="px-1 text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
             About
           </h2>
-          <div className="mt-2 rounded-[28px] bg-white px-5 py-5 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+          <div className="mt-2 rounded-[28px] bg-surface px-5 py-5 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
             <p className="text-lg font-medium text-foreground">Bounce</p>
-            <p className="mt-1 text-[length:var(--copy)] leading-relaxed text-muted">
-              Today&apos;s tasks, as balls.
-            </p>
-            <p className="mt-3 text-[length:var(--copy-sm)] text-muted">Version 0.1.0</p>
+            <p className="mt-1 text-[length:var(--copy-sm)] text-muted">Version 0.1.0</p>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="px-1 text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
+            Appearance
+          </h2>
+          <div className="mt-2 flex items-center justify-between gap-4 rounded-[28px] bg-surface px-5 py-5 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+            <div className="min-w-0">
+              <p className="text-[length:var(--copy)] font-medium text-foreground">Dark mode</p>
+              <p className="mt-1 text-[length:var(--copy-sm)] leading-relaxed text-muted">
+                A darker screen for low light.
+              </p>
+            </div>
+            <SettingSwitch
+              checked={preferences.darkMode}
+              label="Dark mode"
+              onClick={() => update({ ...preferences, darkMode: !preferences.darkMode })}
+            />
           </div>
         </section>
 
@@ -66,7 +116,7 @@ export function SettingsScreen() {
           <h2 className="px-1 text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
             Accessibility
           </h2>
-          <div className="mt-2 rounded-[28px] bg-white px-5 py-5 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+          <div className="mt-2 rounded-[28px] bg-surface px-5 py-5 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
             <p className="text-[length:var(--copy)] font-medium text-foreground">Text size</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {textSizes.map((size) => {
@@ -78,7 +128,9 @@ export function SettingsScreen() {
                     aria-pressed={selected}
                     onClick={() => update({ ...preferences, textSize: size.id })}
                     className={`h-11 rounded-full text-[length:var(--copy-sm)] font-medium ${
-                      selected ? "bg-foreground text-white" : "bg-background text-foreground"
+                      selected
+                        ? "bg-foreground text-[var(--on-foreground)]"
+                        : "bg-background text-foreground"
                     }`}
                   >
                     {size.label}
@@ -86,9 +138,6 @@ export function SettingsScreen() {
                 );
               })}
             </div>
-            <p className="mt-3 text-[length:var(--copy)] leading-relaxed text-muted">
-              Today&apos;s tasks, as balls.
-            </p>
 
             <div className="mt-5 flex items-center justify-between gap-4 border-t border-foreground/10 pt-5">
               <div className="min-w-0">
@@ -97,24 +146,13 @@ export function SettingsScreen() {
                   Skips page transitions and extra bounces.
                 </p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={preferences.reduceMotion}
-                aria-label="Reduce motion"
+              <SettingSwitch
+                checked={preferences.reduceMotion}
+                label="Reduce motion"
                 onClick={() =>
                   update({ ...preferences, reduceMotion: !preferences.reduceMotion })
                 }
-                className={`relative h-7 w-12 shrink-0 rounded-full ${
-                  preferences.reduceMotion ? "bg-foreground" : "bg-stage"
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 size-6 rounded-full bg-white ${
-                    preferences.reduceMotion ? "left-5" : "left-0.5"
-                  }`}
-                />
-              </button>
+              />
             </div>
           </div>
         </section>
@@ -122,7 +160,7 @@ export function SettingsScreen() {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="h-14 w-full rounded-full bg-white text-[length:var(--copy)] font-medium text-foreground shadow-[0_8px_24px_rgba(51,67,62,0.05)]"
+          className="h-14 w-full rounded-full bg-surface text-[length:var(--copy)] font-medium text-foreground shadow-[0_8px_24px_rgba(51,67,62,0.05)]"
         >
           Sign out
         </button>
@@ -159,14 +197,14 @@ export function SettingsScreen() {
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="h-14 rounded-full bg-white text-base font-medium text-foreground"
+                className="h-14 rounded-full bg-surface text-base font-medium text-foreground"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={signOut}
-                className="h-14 rounded-full bg-foreground text-base font-medium text-white"
+                className="h-14 rounded-full bg-foreground text-base font-medium text-on-foreground"
               >
                 Sign out
               </button>

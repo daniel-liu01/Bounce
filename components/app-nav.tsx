@@ -59,7 +59,7 @@ export function AppNav() {
   return (
     <nav
       aria-label="Primary"
-      className="mx-auto flex w-full max-w-[340px] items-center justify-between gap-1 rounded-full bg-white p-1.5 shadow-[0_8px_24px_rgba(51,67,62,0.08)]"
+      className="mx-auto flex w-full max-w-[340px] items-center justify-between gap-1 rounded-full bg-surface p-1.5 shadow-[0_8px_24px_rgba(51,67,62,0.08)]"
     >
       <Link
         href="/"

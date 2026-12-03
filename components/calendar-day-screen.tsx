@@ -106,7 +106,7 @@ export function CalendarDayScreen() {
           href="/calendar"
           aria-label="Back to calendar"
           transitionTypes={["nav-back"]}
-          className="flex size-10 items-center justify-center rounded-full bg-white text-foreground shadow-[0_2px_8px_rgba(51,67,62,0.08)]"
+          className="flex size-10 items-center justify-center rounded-full bg-surface text-foreground shadow-[0_2px_8px_rgba(51,67,62,0.08)]"
         >
           <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
             <path
