@@ -37,13 +37,21 @@ function CalendarIcon() {
   );
 }
 
-function AnytimeIcon() {
+function SettingsIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
-      <rect x="4" y="4" width="6.5" height="6.5" rx="1.4" />
-      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" />
-      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" />
-      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" />
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -52,6 +60,7 @@ export function AppNav() {
   const pathname = usePathname();
   const onToday = pathname === "/";
   const onCalendar = pathname === "/calendar" || pathname.startsWith("/calendar/");
+  const onSettings = pathname === "/settings" || pathname.startsWith("/settings/");
 
   return (
     <nav
@@ -80,10 +89,17 @@ export function AppNav() {
         <CalendarIcon />
         <span className="text-[11px]">Calendar</span>
       </Link>
-      <button type="button" className="flex w-16 flex-col items-center gap-1 text-muted">
-        <AnytimeIcon />
-        <span className="text-[11px]">Anytime</span>
-      </button>
+      <Link
+        href="/settings"
+        aria-current={onSettings ? "page" : undefined}
+        transitionTypes={onSettings ? ["nav-back"] : ["nav-forward"]}
+        className={`flex w-16 flex-col items-center gap-1 ${
+          onSettings ? "text-foreground" : "text-muted"
+        }`}
+      >
+        <SettingsIcon />
+        <span className="text-[11px]">Settings</span>
+      </Link>
     </nav>
   );
 }
