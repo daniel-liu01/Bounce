@@ -84,7 +84,7 @@ export function HomeScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <header className="px-7 pt-8">
+      <header className="px-7 pt-[60px]">
         <div className="flex items-end justify-between gap-4">
           <TodayDate />
           <Link

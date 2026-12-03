@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AppNav } from "@/components/app-nav";
 import { BallFace } from "@/components/ball-face";
 import { isBeforeDay, monthCells, startOfDay, WEEKDAYS } from "@/lib/calendar";
-import { isoDate, loadTasks, type SavedTask } from "@/lib/saved-tasks";
+import { dateFromIso, isoDate, loadTasks, type SavedTask } from "@/lib/saved-tasks";
 
 const MAX_DOTS = 4;
+const UPCOMING_LIMIT = 3;
 
 export function CalendarScreen() {
   const router = useRouter();
@@ -46,6 +48,8 @@ export function CalendarScreen() {
     return map;
   }, [tasks]);
 
+  const upcoming = useMemo(() => upcomingTasks(tasks, today), [tasks, today]);
+
   if (!today || !visibleMonth) {
     return <main className="min-h-dvh bg-background" />;
   }
@@ -61,18 +65,18 @@ export function CalendarScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-background">
-      <header className="px-7 pt-8">
+      <header className="px-7 pt-[60px]">
         <h1 className="-ml-0.5 text-[2.5rem] leading-none font-medium tracking-[-0.04em] text-foreground">
           Calendar
         </h1>
       </header>
 
-      <div className="relative mx-5 mt-4 flex min-h-0 flex-1 flex-col">
+      <div className="relative mx-5 mt-5 shrink-0">
         <BallFace
           ball="ball-1"
           className="pointer-events-none absolute -top-16 right-2 z-0 size-[7.125rem]"
         />
-        <section className="relative z-10 flex min-h-0 flex-1 flex-col rounded-[28px] bg-white px-3 py-4 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+        <section className="relative z-10 rounded-[28px] bg-white px-3 pt-3 pb-2 shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
         <div className="flex items-center justify-between px-1">
           <button
             type="button"
@@ -106,7 +110,7 @@ export function CalendarScreen() {
           ))}
         </div>
 
-        <div className="mt-1 grid flex-1 grid-cols-7 grid-rows-6 content-start">
+        <div className="mt-1 grid grid-cols-7">
           {cells.map((day) => {
             const key = isoDate(day);
             const inMonth = day.getMonth() === visibleMonth.getMonth();
@@ -130,10 +134,10 @@ export function CalendarScreen() {
                     transitionTypes: ["nav-forward"],
                   })
                 }
-                className="flex min-h-[3.4rem] w-full flex-col items-center justify-center gap-1 rounded-xl py-0.5"
+                className="flex w-full flex-col items-center justify-center gap-0.5 rounded-xl py-0.5"
               >
                 <span
-                  className={`flex size-9 items-center justify-center rounded-full text-base ${
+                  className={`flex size-8 items-center justify-center rounded-full text-sm ${
                     isToday
                       ? "bg-foreground font-medium text-white"
                       : past || !inMonth
@@ -166,16 +170,113 @@ export function CalendarScreen() {
         </section>
       </div>
 
-      <div className="px-6 pt-6 pb-6">
+      <section className="mt-6 min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+        <h2 className="text-xl font-medium tracking-[-0.02em] text-foreground">Upcoming</h2>
+        {upcoming.length === 0 ? (
+          <p className="mt-3 text-[15px] text-muted">Nothing coming up</p>
+        ) : (
+          <ul className="mt-3 overflow-hidden rounded-[28px] bg-white shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
+            {upcoming.map((task, index) => {
+              const name = task.name.trim() || "Untitled";
+              const notes = task.notes.trim();
+              const dateLabel = task.date ? formatUpcomingDate(task.date) : "";
+              const timeLabel = task.time ? formatUpcomingTime(task.time) : "";
+
+              return (
+                <li
+                  key={task.id}
+                  className={index > 0 ? "border-t border-foreground/10" : undefined}
+                >
+                  <Link
+                    href={`/calendar/${task.date}`}
+                    transitionTypes={["nav-forward"]}
+                    className="flex items-center gap-3 px-4 py-3"
+                  >
+                    <BallFace ball={task.ballId} className="size-14 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-medium text-foreground">
+                        {name}
+                      </span>
+                      {notes ? (
+                        <span className="mt-0.5 block truncate text-sm text-muted">
+                          {notes}
+                        </span>
+                      ) : null}
+                      <span className="mt-0.5 block truncate text-[13px] text-muted">
+                        {dateLabel}
+                        {timeLabel ? ` · ${timeLabel}` : ""}
+                      </span>
+                    </span>
+                    <Chevron direction="right" className="size-5 shrink-0 text-muted" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <div className="px-6 pt-2 pb-6">
         <AppNav />
       </div>
     </main>
   );
 }
 
-function Chevron({ direction }: { direction: "left" | "right" }) {
+function upcomingTasks(tasks: SavedTask[], today: Date | null) {
+  if (!today) {
+    return [];
+  }
+
+  const todayKey = isoDate(today);
+  return tasks
+    .filter((task) => task.date && task.date > todayKey)
+    .sort((a, b) => {
+      const byDate = (a.date ?? "").localeCompare(b.date ?? "");
+      if (byDate !== 0) {
+        return byDate;
+      }
+      return (a.time ?? "99:99").localeCompare(b.time ?? "99:99");
+    })
+    .slice(0, UPCOMING_LIMIT);
+}
+
+function formatUpcomingDate(value: string) {
+  const date = dateFromIso(value);
+  if (!date) {
+    return value;
+  }
+
+  return date.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatUpcomingTime(value: string) {
+  const match = /^(\d{2}):(\d{2})/.exec(value);
+  if (!match) {
+    return value;
+  }
+
+  const date = new Date();
+  date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function Chevron({
+  direction,
+  className = "size-6",
+}: {
+  direction: "left" | "right";
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
         d={direction === "left" ? "M14.5 6.5 9 12l5.5 5.5" : "M9.5 6.5 15 12l-5.5 5.5"}
         fill="none"
