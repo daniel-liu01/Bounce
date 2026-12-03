@@ -78,12 +78,19 @@ export function PlaceBallScreen() {
         });
 
   function shiftMonth(amount: number) {
-    setVisibleMonth(
-      (current) => new Date(current.getFullYear(), current.getMonth() + amount, 1),
-    );
+    setVisibleMonth((current) => {
+      if (!current) {
+        return current;
+      }
+      return new Date(current.getFullYear(), current.getMonth() + amount, 1);
+    });
   }
 
   function confirm() {
+    if (!draft || !selected) {
+      return;
+    }
+
     const date = mode === "anytime" ? null : isoDate(selected);
     const nextTime = time || null;
 

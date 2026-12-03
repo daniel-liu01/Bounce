@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CalendarDayScreen } from "@/components/calendar-day-screen";
 import { PageTransition } from "@/components/page-transition";
 
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
 export default function CalendarDayPage() {
   return (
     <PageTransition>
-      <CalendarDayScreen />
+      <Suspense fallback={<main className="min-h-dvh bg-background" />}>
+        <CalendarDayScreen />
+      </Suspense>
     </PageTransition>
   );
 }
