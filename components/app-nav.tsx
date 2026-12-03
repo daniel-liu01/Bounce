@@ -3,57 +3,51 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const iconProps = {
+  viewBox: "0 0 24 24",
+  className: "size-[22px]",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
 function TodayIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      aria-hidden="true"
-    >
-      <path
-        d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"
-        strokeLinejoin="round"
-      />
+    <svg {...iconProps}>
+      <path d="M4.2 11.2 12 4.8l7.8 6.4V19a2.2 2.2 0 0 1-2.2 2.2H15v-5.2a1.4 1.4 0 0 0-1.4-1.4h-3.2a1.4 1.4 0 0 0-1.4 1.4v5.2H6.4A2.2 2.2 0 0 1 4.2 19v-7.8Z" />
     </svg>
   );
 }
 
 function CalendarIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      aria-hidden="true"
-    >
-      <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
-      <path d="M4 10h16M8 3.5v3.5M16 3.5v3.5" strokeLinecap="round" />
+    <svg {...iconProps}>
+      <rect x="3.8" y="5.2" width="16.4" height="15" rx="4.2" />
+      <path d="M3.8 10h16.4M8 3.4v3.2M16 3.4v3.2" />
     </svg>
   );
 }
 
 function SettingsIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="3" />
-      <path
-        d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"
-        strokeLinecap="round"
-      />
+    <svg {...iconProps}>
+      <path d="M10.3 3.2h3.4l.4 2.2a6.6 6.6 0 0 1 1.6.9l2.1-.8 2.4 2.4-.8 2.1c.4.5.7 1 .9 1.6l2.2.4v3.4l-2.2.4a6.6 6.6 0 0 1-.9 1.6l.8 2.1-2.4 2.4-2.1-.8a6.6 6.6 0 0 1-1.6.9l-.4 2.2h-3.4l-.4-2.2a6.6 6.6 0 0 1-1.6-.9l-2.1.8-2.4-2.4.8-2.1a6.6 6.6 0 0 1-.9-1.6l-2.2-.4v-3.4l2.2-.4c.2-.6.5-1.1.9-1.6l-.8-2.1 2.4-2.4 2.1.8c.5-.4 1-.7 1.6-.9l.4-2.2Z" />
+      <circle cx="12" cy="12" r="2.5" />
     </svg>
   );
+}
+
+function tabClass(active: boolean) {
+  return `flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[22px] px-2 py-2 ${
+    active ? "bg-plus text-foreground" : "text-muted"
+  }`;
+}
+
+function tabLabelClass(active: boolean) {
+  return `text-[length:var(--label)] ${active ? "font-medium" : ""}`;
 }
 
 export function AppNav() {
@@ -65,40 +59,34 @@ export function AppNav() {
   return (
     <nav
       aria-label="Primary"
-      className="mx-auto flex w-full max-w-[320px] items-end justify-around rounded-full bg-white px-3 pt-3 pb-2.5 shadow-[0_8px_24px_rgba(51,67,62,0.08)]"
+      className="mx-auto flex w-full max-w-[340px] items-center justify-between gap-1 rounded-full bg-white p-1.5 shadow-[0_8px_24px_rgba(51,67,62,0.08)]"
     >
       <Link
         href="/"
         aria-current={onToday ? "page" : undefined}
         transitionTypes={["nav-back"]}
-        className={`flex w-16 flex-col items-center gap-1 ${
-          onToday ? "text-foreground" : "text-muted"
-        }`}
+        className={tabClass(onToday)}
       >
         <TodayIcon />
-        <span className="text-[length:var(--label)]">Today</span>
+        <span className={tabLabelClass(onToday)}>Today</span>
       </Link>
       <Link
         href="/calendar"
         aria-current={onCalendar ? "page" : undefined}
         transitionTypes={onCalendar ? ["nav-back"] : ["nav-forward"]}
-        className={`flex w-16 flex-col items-center gap-1 ${
-          onCalendar ? "text-foreground" : "text-muted"
-        }`}
+        className={tabClass(onCalendar)}
       >
         <CalendarIcon />
-        <span className="text-[length:var(--label)]">Calendar</span>
+        <span className={tabLabelClass(onCalendar)}>Calendar</span>
       </Link>
       <Link
         href="/settings"
         aria-current={onSettings ? "page" : undefined}
         transitionTypes={onSettings ? ["nav-back"] : ["nav-forward"]}
-        className={`flex w-16 flex-col items-center gap-1 ${
-          onSettings ? "text-foreground" : "text-muted"
-        }`}
+        className={tabClass(onSettings)}
       >
         <SettingsIcon />
-        <span className="text-[length:var(--label)]">Settings</span>
+        <span className={tabLabelClass(onSettings)}>Settings</span>
       </Link>
     </nav>
   );
