@@ -173,7 +173,7 @@ export function CalendarScreen() {
       <section className="mt-6 min-h-0 flex-1 overflow-y-auto px-5 pb-4">
         <h2 className="text-xl font-medium tracking-[-0.02em] text-foreground">Upcoming</h2>
         {upcoming.length === 0 ? (
-          <p className="mt-3 text-[15px] text-muted">Nothing coming up</p>
+          <p className="mt-3 text-[length:var(--copy)] text-muted">Nothing coming up</p>
         ) : (
           <ul className="mt-3 overflow-hidden rounded-[28px] bg-white shadow-[0_8px_24px_rgba(51,67,62,0.05)]">
             {upcoming.map((task, index) => {
@@ -194,7 +194,7 @@ export function CalendarScreen() {
                   >
                     <BallFace ball={task.ballId} className="size-14 shrink-0" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-medium text-foreground">
+                      <span className="block truncate text-[length:var(--copy)] font-medium text-foreground">
                         {name}
                       </span>
                       {notes ? (
@@ -202,7 +202,7 @@ export function CalendarScreen() {
                           {notes}
                         </span>
                       ) : null}
-                      <span className="mt-0.5 block truncate text-[13px] text-muted">
+                      <span className="mt-0.5 block truncate text-[length:var(--copy-sm)] text-muted">
                         {dateLabel}
                         {timeLabel ? ` · ${timeLabel}` : ""}
                       </span>

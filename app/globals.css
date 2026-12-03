@@ -7,6 +7,26 @@
   --plus: #e1ebd6;
   --stage: #e4e2de;
   --ink: #1c1b1f;
+  --copy: 15px;
+  --copy-sm: 13px;
+  --label: 11px;
+  --ball-label: 18px;
+}
+
+html[data-text-size="small"] {
+  font-size: 15px;
+  --copy: 14px;
+  --copy-sm: 12px;
+  --label: 10px;
+  --ball-label: 16px;
+}
+
+html[data-text-size="large"] {
+  font-size: 18px;
+  --copy: 18px;
+  --copy-sm: 16px;
+  --label: 13px;
+  --ball-label: 20px;
 }
 
 @theme inline {
@@ -122,4 +142,11 @@ body {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
+}
+
+html[data-reduce-motion="true"] ::view-transition-old(*),
+html[data-reduce-motion="true"] ::view-transition-new(*),
+html[data-reduce-motion="true"] ::view-transition-group(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
 }

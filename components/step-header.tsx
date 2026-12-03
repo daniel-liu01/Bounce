@@ -33,7 +33,7 @@ export function StepHeader({
       </Link>
       <div>
         {step ? (
-          <p className="text-[11px] font-medium tracking-[0.16em] text-muted uppercase">
+          <p className="text-[length:var(--label)] font-medium tracking-[0.16em] text-muted uppercase">
             {step}
           </p>
         ) : null}

@@ -121,7 +121,7 @@ export function CalendarDayScreen() {
         </Link>
 
         <div className="mt-5">
-          <p className="text-[15px] font-light leading-none text-foreground">
+          <p className="text-[length:var(--copy)] font-light leading-none text-foreground">
             {monthYear}
           </p>
           <p className="-ml-1.5 mt-1 text-[160px] font-medium leading-none tracking-[-0.045em] text-foreground">
@@ -133,7 +133,7 @@ export function CalendarDayScreen() {
           <h1 className="text-xl font-medium tracking-[-0.02em] text-foreground">
             {weekday}
           </h1>
-          <p className="text-[15px] font-medium text-muted">{countLabel}</p>
+          <p className="text-[length:var(--copy)] font-medium text-muted">{countLabel}</p>
         </div>
       </header>
 

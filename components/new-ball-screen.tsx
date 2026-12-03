@@ -141,7 +141,7 @@ export function NewBallScreen() {
         }}
       >
         <label className="block">
-          <span className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+          <span className="mb-2 block text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
             Name
           </span>
           <span className="flex items-center rounded-full border border-foreground/25 bg-white py-1 pr-1.5 pl-4">
@@ -162,7 +162,7 @@ export function NewBallScreen() {
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+          <span className="mb-2 block text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
             Notes <span className="tracking-[0.08em]">(optional)</span>
           </span>
           <span className="flex items-center rounded-full border border-foreground/10 bg-white py-1 pr-1.5 pl-4">

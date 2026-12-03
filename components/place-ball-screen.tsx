@@ -175,7 +175,7 @@ export function PlaceBallScreen() {
               <Chevron direction="right" />
             </button>
           </div>
-          <div className="mt-3 grid grid-cols-7 text-center text-[11px] font-medium tracking-wide text-muted">
+          <div className="mt-3 grid grid-cols-7 text-center text-[length:var(--label)] font-medium tracking-wide text-muted">
             {WEEKDAYS.map((day, index) => (
               <span key={`${day}-${index}`}>{day}</span>
             ))}
@@ -217,7 +217,7 @@ export function PlaceBallScreen() {
       ) : null}
 
       <label className="mt-5 block">
-        <span className="mb-2 flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+        <span className="mb-2 flex items-center gap-2 text-[length:var(--label)] font-medium tracking-[0.14em] text-muted uppercase">
           <ClockIcon />
           Time <span className="tracking-[0.08em]">(optional)</span>
         </span>

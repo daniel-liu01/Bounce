@@ -72,7 +72,7 @@ export function TaskOverlay({
         {notes ? (
           <p
             id="task-overlay-notes"
-            className="mt-2 text-center text-[15px] leading-relaxed text-muted"
+            className="mt-2 text-center text-[length:var(--copy)] leading-relaxed text-muted"
           >
             {notes}
           </p>

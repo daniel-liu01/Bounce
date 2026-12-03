@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BallFace } from "@/components/ball-face";
+import { motionReduced } from "@/lib/preferences";
 import type { SavedTask } from "@/lib/saved-tasks";
 
 const BALL_RATIO = 0.38;
@@ -808,9 +809,11 @@ export function TaskPile({
         if (body.dragging) {
           body.dragging = false;
           wake(body);
-          body.live = true;
-          body.bounces = 0;
-          body.wasAirborne = true;
+          if (!motionReduced()) {
+            body.live = true;
+            body.bounces = 0;
+            body.wasAirborne = true;
+          }
           body.vx = clamp(body.vx, -DRAG_SPEED, DRAG_SPEED);
           body.vy = clamp(body.vy, -DRAG_SPEED, DRAG_SPEED);
           setActiveId(null);
@@ -901,7 +904,7 @@ export function TaskPile({
                     : "drop-shadow-[0_10px_18px_rgba(51,67,62,0.12)]"
                 }`}
               />
-              <span className="pointer-events-none absolute bottom-[18%] left-1/2 w-[62%] -translate-x-1/2 truncate text-center text-[18px] leading-none font-semibold text-foreground">
+              <span className="pointer-events-none absolute bottom-[18%] left-1/2 w-[62%] -translate-x-1/2 truncate text-center text-[length:var(--ball-label)] leading-none font-semibold text-foreground">
                 {label}
               </span>
             </button>

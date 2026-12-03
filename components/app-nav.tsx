@@ -76,7 +76,7 @@ export function AppNav() {
         }`}
       >
         <TodayIcon />
-        <span className="text-[11px]">Today</span>
+        <span className="text-[length:var(--label)]">Today</span>
       </Link>
       <Link
         href="/calendar"
@@ -87,7 +87,7 @@ export function AppNav() {
         }`}
       >
         <CalendarIcon />
-        <span className="text-[11px]">Calendar</span>
+        <span className="text-[length:var(--label)]">Calendar</span>
       </Link>
       <Link
         href="/settings"
@@ -98,7 +98,7 @@ export function AppNav() {
         }`}
       >
         <SettingsIcon />
-        <span className="text-[11px]">Settings</span>
+        <span className="text-[length:var(--label)]">Settings</span>
       </Link>
     </nav>
   );

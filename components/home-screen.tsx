@@ -109,7 +109,7 @@ export function HomeScreen() {
           <h1 className="text-xl font-medium tracking-[-0.02em] text-foreground">
             Today
           </h1>
-          <p className="text-[15px] font-medium text-muted">{countLabel}</p>
+          <p className="text-[length:var(--copy)] font-medium text-muted">{countLabel}</p>
         </div>
       </header>
       <div className="relative isolate min-h-0 w-full flex-1 overflow-hidden">
